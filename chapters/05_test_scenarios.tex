@@ -1,0 +1,74 @@
+\chapter{Test Scenario}
+\label{ch:test_scenario}
+
+\scriptsize
+\tablecaption{Test Scenario Backlog}
+\tablefirsthead{
+\textbf{User Story Title} & \textbf{Story (As a..., I want to... so that ...)} & \textbf{Acceptance Criteria (Given/When/Then)} \\
+\midrule}
+\tablehead{
+\textbf{User Story Title} & \textbf{Story (As a..., I want to... so that ...)} & \textbf{Acceptance Criteria (Given/When/Then)} \\
+\midrule}
+\tabletail{\bottomrule}
+\begin{supertabular}{>{\raggedright\arraybackslash}p{0.20\textwidth}
+                    >{\raggedright\arraybackslash}p{0.27\textwidth}
+                    >{\raggedright\arraybackslash}p{0.43\textwidth}}
+\textbf{Partner Lead Registration \& Qualification} &
+As a \textbf{Franchise Sales Staff}, I want to capture and qualify incoming franchise applications so that only financially and operationally eligible candidates move forward to site evaluation. &
+\textbf{1) Happy Path: Qualify an eligible Partner Lead}\par
+\textbf{i.} Given the Sales Staff is logged into the Milano Franchise Management app on Salesforce.\par
+\textbf{ii.} When the staff creates a new \texttt{Partner Lead} record with valid contact details, investment budget $\geq$ 500M VND, and sets Status to ``Qualified''.\par
+\textbf{iii.} Then the system saves the \texttt{Partner Lead} record.\par
+\textbf{iv.} And enables conversion/creation of a corresponding \texttt{Location Profile} for site assessment. \\
+&
+&
+\textbf{2) Exception Path: Reject lead with insufficient budget}\par
+\textbf{i.} Given a candidate submits an application with an investment budget below the minimum threshold.\par
+\textbf{ii.} When the Sales Staff updates the Status to ``Unqualified''.\par
+\textbf{iii.} Then the system records the rejection reason and prevents contract creation for this lead. \\
+\textbf{Location Profile Submission \& Assessment} &
+As a \textbf{Franchisee (Partner)}, I want to submit and track my proposed store location details on the Partner Portal so that Milano Coffee House can evaluate and approve my premises quickly. &
+\textbf{1) Happy Path: Franchisee submits a new Location Profile}\par
+\textbf{i.} Given the Franchisee (e.g., Nguyen Minh Triet) is logged into the Partner Portal.\par
+\textbf{ii.} When the Franchisee navigates to \texttt{Location Profiles}, clicks ``New'', enters valid address, floor area, frontage width, and rental price, and clicks ``Save''.\par
+\textbf{iii.} Then the new \texttt{Location Profile} record is created with Owner set to the Franchisee.\par
+\textbf{iv.} And the record becomes visible to the internal Operations/Survey team for review. \\
+&
+&
+\textbf{2) Alternative Path: Operations Staff approves the Location Profile}\par
+\textbf{i.} Given an Operations Staff opens a submitted \texttt{Location Profile} in CRM.\par
+\textbf{ii.} When the staff completes the site score and changes Assessment Status to ``Approved''.\par
+\textbf{iii.} Then the Franchisee sees the updated ``Approved'' status immediately upon refreshing their Partner Portal. \\
+&
+&
+\textbf{3) Exception Path: Data privacy isolation across partners}\par
+\textbf{i.} Given Franchisee A is logged into the Partner Portal.\par
+\textbf{ii.} When Franchisee A opens the \texttt{Location Profiles} list view.\par
+\textbf{iii.} Then only Franchisee A's own location records are displayed, and records belonging to other franchisees are hidden. \\
+\textbf{Franchise Contract Management} &
+As an \textbf{Operations Manager}, I want to generate and track franchise contracts linked to approved locations so that legal terms, franchise fees, and contract validity are centralized. &
+\textbf{1) Happy Path: Create and activate a Franchise Contract}\par
+\textbf{i.} Given a \texttt{Location Profile} has been marked as ``Approved''.\par
+\textbf{ii.} When the Operations Manager creates a linked \texttt{Franchise Contract} with start date, end date, franchise fee, and sets Status to ``Signed''.\par
+\textbf{iii.} Then the contract is saved and linked to the partner's Account.\par
+\textbf{iv.} And the Franchisee can view the contract terms in read-only mode on the \texttt{Franchise Contracts} tab of the Partner Portal. \\
+&
+&
+\textbf{2) Exception Path: Prevent Franchisee from editing signed contract terms}\par
+\textbf{i.} Given a Franchisee is viewing their active \texttt{Franchise Contract} on the Partner Portal.\par
+\textbf{ii.} When the Franchisee attempts to modify the franchise fee or contract end date.\par
+\textbf{iii.} Then the system restricts editing on locked financial/legal fields to preserve contract integrity. \\
+\textbf{Store Onboarding \& Launch Tracking} &
+As a \textbf{Franchisee}, I want to monitor and update my store setup milestones on the Partner Portal so that I can coordinate construction, equipment delivery, and staff training before the grand opening. &
+\textbf{1) Happy Path: Track and update onboarding milestones}\par
+\textbf{i.} Given a \texttt{Franchise Contract} is signed and a \texttt{Store Onboarding Status} record is initialized.\par
+\textbf{ii.} When the Franchisee logs into the Partner Portal, opens their \texttt{Store Onboarding Status}, updates ``Construction Progress'' to ``Completed'', and saves.\par
+\textbf{iii.} Then the overall onboarding completion percentage/status updates automatically.\par
+\textbf{iv.} And the Operations Staff can monitor the real-time readiness on the internal Salesforce Dashboard. \\
+&
+&
+\textbf{2) Exception Path: Block grand opening launch if mandatory steps are incomplete}\par
+\textbf{i.} Given a store still has ``Equipment Delivery'' or ``Barista Training'' marked as ``In Progress''.\par
+\textbf{ii.} When a user tries to change the Onboarding Stage to ``Ready for Grand Opening''.\par
+\textbf{iii.} Then the system displays a validation error message requiring all prerequisite milestones to be completed first. \\
+\end{supertabular}

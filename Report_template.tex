@@ -1,0 +1,69 @@
+\documentclass[a4paper,11pt,oneside]{book} 
+\usepackage{CS_report} % DO NOT REMOVE THIS LINE. 
+
+\begin{document}
+    \captionsetup[figure]{margin=1.5cm,font=small,name={Figure},labelsep=colon}
+    \captionsetup[table]{margin=1.5cm,font=small,name={Table},labelsep=colon}
+    \frontmatter
+    \begin{titlepage}      
+        \begin{center}
+            \includegraphics[width=3cm]{figures/NEU_logo.png}\\[0.5cm]
+            {\LARGE National Economics University\\[0.5cm]
+            School of Advanced Education Program}\\[2cm]
+			%{\color{blue} \rule{\textwidth}{1pt}}
+			
+			% -------------------------------
+			% You need to edit some details here
+			% -------------------------------  
+            \linespread{1.2}\huge {             
+                Franchise Partner and Agency Managment Process on Salesforce Platform
+            
+            }
+            \linespread{1}~\\[2cm]
+			%{\color{blue} \rule{\textwidth}{1pt}}
+            {\Large
+            \textbf{Group 10}\\[0.3cm]
+            \begin{tabular}{@{}ll@{}}
+            Nguyen Vy Khanh  & 11248473\\
+            Vu Ngoc Linh     & 11246117\\
+            Nguyen Nhat Minh & 11246120\\
+            Pham Quang Thinh & 11246137
+            \end{tabular}
+            }\\[1cm]
+            
+
+            {\large                
+                \emph{Supervisor:} Tran Duc Minh}\\[1cm] % if applicable
+            
+    		% PLEASE DO NOT CHANGE THIS TEXT %
+            \large A report submitted in partial fulfilment of the requirements of\\the University of Reading for the degree of\\
+            %%%
+            %TODO:  verify your degree name
+            Master of Science 
+            %% 
+            %TODO:  verify your degree in
+            in \textit{Data Science and Advanced Computing}\\[0.3cm] 
+            \vfill
+            
+            
+            \today % Please update this date you can use \date{April 2020} for fixed date
+        \end{center}
+    \end{titlepage}
+
+    \tableofcontents
+    \listoffigures
+    \listoftables
+    \input{glossaries} %  Enter your list of Abbreviation and Symbols in this file
+
+    \mainmatter
+    \input{chapters/01_introduction}
+    \input{chapters/02_requirements}
+    \input{chapters/03_proposed_process}
+    \input{chapters/05_test_scenarios}
+    \input{chapters/07_results}
+    \input{chapters/08_discussion}
+    \input{chapters/09_conclusion}
+
+    \input{chapters/appendices.tex}
+    
+\end{document}
