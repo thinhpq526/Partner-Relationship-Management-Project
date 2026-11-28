@@ -1,5 +1,308 @@
 \begin{appendices}
-    \chapter{Sample Data}
+    \setlength{\tabcolsep}{2pt}
+    \setlength{\emergencystretch}{1.5em}
+    \newcommand{\bpmncondition}[1]{\par\noindent{\scriptsize\raggedright #1\par}}
+    \chapter{Appendix [X] – Full BPMN step description}
     \label{appn:A}
-    Include representative sample data loaded into the Salesforce solution.
+
+This appendix lists every step of the BPMN model in Section III, including events, gateways and parallel status updates.
+
+\section*{Pool 1: Milano Coffee House}
+
+The Milano Coffee House pool contains four lanes: Salesforce System, Franchise Manager, Operations Staff and Finance Staff. Activities performed by the franchisee are documented separately under Pool 2. The main success path is described first, followed by deviations.
+
+\subsection*{Main success flow (Milano)}
+\scriptsize
+\begin{supertabular}{>{\raggedright\arraybackslash}p{0.05\textwidth}
+>{\raggedright\arraybackslash}p{0.14\textwidth}
+>{\raggedright\arraybackslash}p{0.12\textwidth}
+>{\raggedright\arraybackslash}p{0.14\textwidth}
+>{\raggedright\arraybackslash}p{0.25\textwidth}
+>{\raggedright\arraybackslash}p{0.09\textwidth}}
+\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN Type} & \textbf{Detailed description} & \textbf{Output / Data Object} \\
+\midrule
+M01 & Start & Salesforce System & Message Start Event & Receive a franchise request from a prospective franchisee; initiate screening. & \\
+M02 & Screen lead & Franchise Manager & Manual Task & Assess initial applicant eligibility. & Lead Portfolio [Input] \\
+M03 & Franchise eligible or not ? & Franchise Manager & Exclusive Gateway (XOR) & Eligible: continue M04. Ineligible: follow A1. & \\
+M04 & Send application form & Franchise Manager & Manual Task & Provide the application form to the eligible applicant. & Application Form [Sent] \\
+M05 & Receive application form & Salesforce System & Service Task & & Application Form [Completed] \\
+M06 & Create lead and location profile records & Salesforce System & Service Task & The application flow creates the Partner Lead and its linked Location Profile in one transaction. & Partner Lead Record \& Location Record \\
+M07 & Split status updates & Salesforce System & Parallel Gateway (AND) & Lead, review and location statuses are set simultaneously while the records are created & \\
+M08 & Update Lead status to Negotiating & Salesforce System & Service Task & Partner Lead created with Lead Status = Negotiating. & Lead Status: Negotiating \\
+M09 & Update location status to Evaluating & Salesforce System & Service Task & Location Profile created with Location Status = Evaluating. & Location Status: Evaluating \\
+M10 & Update review status to Evaluating Location & Salesforce System & Service Task & Partner Lead created with Review Status = Evaluating Location. & Review Status: Evaluating Location \\
+M11 & Join status updates & Salesforce System & Parallel Gateway (AND) & Wait for all three record updates before scoring. & \\
+M12 & Score proposed location & Salesforce System & Service Task & & Location score \\
+M13 & Score meets threshold? & Salesforce System & Exclusive Gateway (XOR) & Yes No: location Rejected, follow A2. & \\
+M14 & Assign on-site evaluation & Salesforce System & Service Task & Create task “Evaluate Franchise Location” for Operations Staff, due in 3 days. & \\
+M15 & Conduct on-site evaluation & Operations Staff & Manual Task & Inspect the proposed premises and verify submitted information. & \\
+M16 & Location verified or not? & Operations Staff & Exclusive Gateway (XOR) & Verified: continue M16 Not verified: follow A2. \textbf{If the evaluation task becomes overdue while unverified, Salesforce rejects the location automatically (A2).} & \\
+M17 & Confirm location evaluation & Operations Staff & User Task & Click the button Location Evaluation Verified on the Location Profile. & \\
+M18 & Update location status to Approved & Operations Staff & User Task & Set Location Status to Approved; Salesforce accepts the change only if the evaluation is verified before the task deadline, then closes the evaluation task. & Location Status: Approved \\
+M19 & Contract already existed? & Salesforce System & Exclusive Gateway (XOR) & Check for an existing Franchise Contract. No: go to M20. Yes (replacement premises): go to A5. & \\
+M20 & Create draft contract & Salesforce System & Service Task & Create a Franchise Contract with Contract Status = Draft, Deposit Status = Not Paid and Refund Status = Not Required. & Franchise Contract [Draft] \\
+M21 & Send franchise contract & Salesforce System & Send Task & Email “Franchise Contract” to the Partner Lead email with the agreement PDF attached. & Franchise Contract [Sent] \\
+M22 & Sign contract & Franchise Manager & Manual Task & Complete execution of the agreement with the franchisee. & Franchise Contract [Signed] \\
+M23 & Confirm contract signed & Franchise Manager & User Task & The Franchise Manager makes confirmation in the Franchise Contract record. & \\
+M24 & Split signing actions & Salesforce System & Parallel Gateway (AND) & The signing screen flow and the flows triggered by Contract Status = Signed run the following actions in parallel. & \\
+M25 & Update contract status to Signed & Salesforce System & Service Task & Set Contract Status = Signed and Signing Date = today. & \\
+M26 & Update lead status to Converted & Salesforce System & Service Task & Mark the Partner Lead as converted following signing. & \\
+M27 & Send request deposit payment & Salesforce System & Send Task & Email the deposit payment instructions and assign the “Pay Deposit” task to the franchisee. & Deposit Payment Instruction \\
+M28 & Assign verify deposit payment & Salesforce System & Service Task & Create task “Verify Franchise Deposit Payment” for Finance Staff. & \\
+M29 & Update review status to Signed Contract & Salesforce System & Service Task & Record the signed-contract review stage. & Partner Lead: Review Status = Signed Contract \\
+M30 & Join signing actions & Salesforce System & Parallel Gateway (AND) & Synchronize the contract and deposit-request actions. & Signing actions synchronized \\
+M31 & Verify deposit payment & Finance Staff & User Task & Tick Deposit Payment Verified on the contract; accepted only before the Deposit Due Date. If the due date passes, follow A4. & Deposit Invoice [Input]; verification result \\
+M32 & Update deposit status to Paid & Salesforce System & Service Task & Set Deposit Status = Paid and close the verification task; enable licensing. & Deposit Status: Paid \\
+M33 & Split licensing actions & Salesforce System & Parallel Gateway (AND) & Start preparation assignment and review-status update. & Parallel actions initiated \\
+M34 & Assign prepare F\&B licensing documents & Salesforce System & Service Task & Create task “Prepare F\&B License Application” for Operations Staff. & Licensing preparation task [Assigned] \\
+M35 & Update review status to Awaiting Premises Approval & Salesforce System & Service Task & Record the pending license/premises approval stage. & Partner Lead: Review Status = Awaiting Premises Approval \\
+M36 & Join licensing actions & Salesforce System & Parallel Gateway (AND) & Complete both licensing initiation actions. & Actions synchronized \\
+M37 & Provide F\&B licensing documents & Operations Staff & User Task & Supply the application materials to the franchisee. & F\&B Licensing Documents \\
+M38 & Assign submit F\&B & Salesforce System & Service Task & Create task “Apply F\&B License” for the franchisee; Salesforce creates it together with M34, not after the documents are supplied. & F\&B license submission task \\
+M39 & License result? & Salesforce System & Event-based Gateway & The franchisee reports the result from the Apply F\&B License task in the partner portal: F\&B Granted or F\&B Declined (A5). & License-result event awaited \\
+M40 & License granted & Salesforce System & Intermediate Message Event & F\&B Granted: the franchisee uploads the license certificate (required) and the task is completed. & License approval received \\
+M41 & Split onboarding activities & Salesforce System & Parallel Gateway (AND) & Start license status update, onboarding, inspection assignment and design guidance. & Parallel actions initiated \\
+M42 & Update F\&B license status to Approved & Salesforce System & Service Task & Set F\&B License Status = Approved. & Location Profile: F\&B License Status = Approved \\
+M43 & Update onboarding status to Design \& Construction & Salesforce System & Service Task & Create the Store Onboarding record with Stage = Design \& Construction and Delivery Status = Pending. & Onboarding Status: Design \& Construction \\
+M44 & Update review status to Under Construction & Salesforce System & Service Task & Set Review Status = Under Construction (F\&B Granted flow). & Partner Lead: Review Status = Under Construction \\
+M45 & Assign inspection construction & Salesforce System & Service Task & Create task “Initial Construction Inspection” for Operations Staff, due in 2 months. & Inspection task [Assigned] \\
+M46 & Provide design rules & Salesforce System & Send Task & Email the Store Design Guidelines PDF to the Partner Lead email. & Store Design Guidelines \\
+M47 & Join onboarding activities & Salesforce System & Parallel Gateway (AND) & Synchronize licensing approval and onboarding initiation before inspection. & Onboarding actions synchronized \\
+M48 & Inspect construction & Operations Staff & Manual Task & Inspect construction against the design standards when the 2-month inspection task is due. & Inspection findings \\
+M49 & Update inspection result & Operations Staff & User Task & Set Inspection Result = Passed or Failed on the Store Onboarding record. & Inspection result recorded \\
+M50 & Inspection result? & Operations Staff & Exclusive Gateway (XOR) & Passed: advance to material delivery. Failed: follow A7. & Pass/fail decision \\
+M51 & Update onboarding status to Material Delivery & Salesforce System & Service Task & Set Stage = Material Delivery and Delivery Status = Pending; assign “Deliver Setup Material Package” to Operations Staff, due in 7 days. & Onboarding Status: Material Delivery \\
+M52 & Deliver material package & Operations Staff & Manual Task & Deliver the required opening materials. & Material package [Delivered] \\
+M53 & Sufficient materials? & Operations Staff & Exclusive Gateway (XOR) & Sufficient: complete delivery and opening readiness. Insufficient: follow A9. & Material sufficiency decision \\
+M54 & Split completion actions & Salesforce System & Parallel Gateway (AND) & Delivery Status = Complete triggers the opening and settlement updates. & Parallel updates initiated \\
+M55 & Update delivery status to Complete & Operations Staff & User Task & Set Delivery Status = Complete after the full material package is delivered. & Store Onboarding: Delivery Status = Complete \\
+M56 & Assign confirm final payment & Salesforce System & Service Task & Create task “Confirm Final Payment” for Finance Staff, due in 7 days. The Ready for Opening stage is not used; the record moves straight to Grand Opening. & Final payment task [Assigned] \\
+M57 & Join completion actions & Salesforce System & Parallel Gateway (AND) & Proceed once delivery and readiness updates are completed. & Completion updates synchronized \\
+M58 & Support grand opening & Operations Staff & Manual Task & Provide operational support during the opening. & Opening support delivered \\
+M59 & Split opening updates & Salesforce System & Parallel Gateway (AND) & Onboarding, review and opening statuses are updated automatically when Delivery Status = Complete. & Parallel updates initiated \\
+M60 & Update onboarding status to Grand opening & Salesforce System & Service Task & Set Onboarding Stage = Grand Opening. & Store Onboarding Status: Grand opening \\
+M61 & Update review status to Grand opening & Salesforce System & Service Task & Set Partner Lead Review Status = Grand Opening. & Partner Lead: Review Status = Grand opening \\
+M62 & Update opening status to Opened & Salesforce System & Service Task & Set Opening Status = Opened. & Store Onboarding: Opening Status = Opened \\
+M63 & Join opening updates & Salesforce System & Parallel Gateway (AND) & Complete the opening updates before settlement. & Opening updates synchronized \\
+M64 & Confirm final payment & Finance Staff & User Task & Complete the “Confirm Final Payment” task after verifying the final payment invoice. & Final Payment Invoice [Input]; payment confirmation \\
+M65 & Update contract status to Completed & Salesforce System & Service Task & Set Contract Status = Completed when the Confirm Final Payment task is completed. & Contract Status: Completed \\
+M66 & End & Salesforce System & Terminate End Event & Close Milano’s completed franchise process. & Process completed \\
+\bottomrule
+\end{supertabular}
+\normalsize
+
+\subsection*{Alternative and exception flows (Franchisee)}
+
+\subsubsection*{F-A1 Revised location request}
+\bpmncondition{Condition: Corresponds to Milano A2. The request is conditional on initial location rejection.}
+\scriptsize
+\begin{supertabular}{>{\raggedright\arraybackslash}p{0.06\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}}
+\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN Type} & \textbf{Detailed description} & \textbf{Output / Data Object} \\
+\midrule
+F-A1.01 & Receive request for alternative location & Franchisee & User Task & Receive the “[FR] Provide alternative premises” task in the partner portal. & Alternative request \\
+F-A1.02 & Provide alternative location & Franchisee & User Task & Submit revised premises details to Milano for rescoring. & Alternative location details \\
+\bottomrule
+\end{supertabular}
+\normalsize
+
+\subsubsection*{F-A2 License rejected and replacement search}
+\bpmncondition{Condition: Corresponds to Milano A5 and A6.}
+\scriptsize
+\begin{supertabular}{>{\raggedright\arraybackslash}p{0.06\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}}
+\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN Type} & \textbf{Detailed description} & \textbf{Output / Data Object} \\
+\midrule
+F-A2.01 & Finding alternative premises & Franchisee & Manual Task & Find a new site following license rejection. & Candidate premises \\
+F-A2.02 & Create location profile & Franchisee & User Task & Submit the replacement location in the partner portal. & New Location Profile \\
+F-A2.03 & Approved? & Franchisee & Exclusive Gateway (XOR) & Yes: return to Submit F\&B license. No: repeat search. & Replacement approval decision \\
+F-A2.04 & Replacement search deadline & Franchisee & Boundary Timer Event & Thirty-day timer expires before acceptable premises are obtained. & Deadline expired \\
+F-A2.05 & Choose Milano premises or not? & Franchisee & Exclusive Gateway (XOR) & Accept Milano premises: return to license submission. Otherwise cancel and receive deposit. & Premises decision \\
+F-A2.06 & Cancel contract and receive deposit & Franchisee & Manual Task & Close agreement and receive eligible refund. & Refund received \\
+F-A2.07 & End & Franchisee & Terminate End Event & Close replacement failure branch. & Contract closed \\
+\bottomrule
+\end{supertabular}
+\normalsize
+
+\subsubsection*{F-A3 Construction defects and reinspection}
+\bpmncondition{Condition: Corresponds to Milano A7 and A8.}
+\scriptsize
+\begin{supertabular}{>{\raggedright\arraybackslash}p{0.06\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}}
+\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN Type} & \textbf{Detailed description} & \textbf{Output / Data Object} \\
+\midrule
+F-A3.01 & Fix defects & Franchisee & Manual Task & Correct the construction defects identified by Milano. & Corrected construction \\
+F-A3.02 & Reinspection qualified? & Franchisee & Exclusive Gateway (XOR) & Qualified: receive material package. Not qualified: terminate and compensate. & Reinspection decision \\
+F-A3.03 & Terminate contract and compensate & Franchisee & Manual Task & Fulfil applicable termination and compensation obligations. & Compensation \\
+F-A3.04 & End & Franchisee & Terminate End Event & Close unsuccessful construction path. & Contract closed \\
+\bottomrule
+\end{supertabular}
+\normalsize
+
+\subsubsection*{A6 Replacement search timeout}
+\bpmncondition{Condition: The 30-day replacement-search deadline expires.}
+\scriptsize
+\begin{supertabular}{>{\raggedright\arraybackslash}p{0.06\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}}
+\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN Type} & \textbf{Detailed description} & \textbf{Output / Data Object} \\
+\midrule
+A6.01 & Replacement search deadline & Salesforce System & Timer Event (scheduled daily) & A daily scheduled flow finds locations still Finding Alternative after the Alternative Deadline. & Deadline expired \\
+A6.02 & Update contract status to Cancelled & Salesforce System & Service Task & Set Contract Status = Cancelled and Location Status = Alternative Search Expired. & Franchise Contract: Cancelled \\
+A6.03 & Send rejection mail & Salesforce System & Service Task & Email “Notice of Franchise Contract Cancellation” sent when Contract Status = Cancelled. & Cancellation email \\
+A6.04 & Cancel contract & Franchise Manager & Manual Task & Execute contract cancellation. & Cancelled agreement \\
+A6.05 & Refund deposit & Operations Staff & Manual Task & Return the eligible deposit; when the deposit was Paid, Salesforce sets Refund Status = Pending Refund and assigns a refund task. & Deposit refund \\
+A6.06 & Update deposit status to Refunded & Operations Staff & User Task & Record refund completion. & Franchise Contract: Deposit Status = Refunded \\
+A6.07 & End & Operations Staff & Terminate End Event & Close replacement failure path. & Contract closed \\
+\bottomrule
+\end{supertabular}
+\normalsize
+
+\subsubsection*{A7 Inspection failure and reinspection}
+\bpmncondition{Condition: Initial inspection fails; corrective work is required.}
+\scriptsize
+\begin{supertabular}{>{\raggedright\arraybackslash}p{0.06\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}}
+\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN Type} & \textbf{Detailed description} & \textbf{Output / Data Object} \\
+\midrule
+A7.01 & Split failure actions & Salesforce System & Parallel Gateway (AND) & Inspection Result = Failed in the Initial round starts the corrective updates. & Parallel actions initiated \\
+A7.02 & Update inspection round to Reinspection & Salesforce System & Service Task & Set Inspection Round = Reinspection, Inspection Result = Pending and Reinspection Date = initial inspection + 1 month; assign “Reinspect Franchise Construction” to Operations Staff. & Store Onboarding: Reinspection \\
+A7.03 & Update opening status to Delayed & Salesforce System & Service Task & Set Opening Status = Delayed. & Store Onboarding: Delayed \\
+A7.04 & Join failure actions & Salesforce System & Parallel Gateway (AND) & Synchronize corrective updates. & Updates synchronized \\
+A7.05 & Request defect fixes & Operations Staff & Send Task & Send defect-fix instructions to the franchisee (not automated in the active flow version). & Defect-fix request \\
+A7.06 & Wait for reinspection & Operations Staff & Intermediate Timer Event & Wait for the one-month corrective interval shown. & Reinspection time reached \\
+A7.07 & Reinspect construction & Operations Staff & Manual Task & Inspect corrected construction. & Reinspection findings \\
+A7.08 & Reinspect result? & Operations Staff & Exclusive Gateway (XOR) & Pass: return to Material Delivery. Fail: follow A8. & Reinspection decision \\
+\bottomrule
+\end{supertabular}
+\normalsize
+
+\subsubsection*{A8 Failed reinspection}
+\bpmncondition{Condition: Reinspection fails.}
+\scriptsize
+\begin{supertabular}{>{\raggedright\arraybackslash}p{0.06\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}}
+\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN Type} & \textbf{Detailed description} & \textbf{Output / Data Object} \\
+\midrule
+A8.01 & Update contract status to Cancelled & Salesforce System & Service Task & Inspection Result = Failed in the Reinspection round: set Contract Status = Cancelled with reason “Failed construction reinspection”. & Franchise Contract: Cancelled \\
+A8.02 & Send rejection mail & Salesforce System & Service Task & Email “Notice of Franchise Contract Cancellation” sent when Contract Status = Cancelled. & Cancellation email \\
+A8.03 & Terminate contract and receive compensation & Operations Staff & Manual Task & Carry out termination and receive compensation as applicable. & Termination / compensation \\
+A8.04 & End & Operations Staff & Terminate End Event & Close unsuccessful construction path. & Contract closed \\
+\bottomrule
+\end{supertabular}
+\normalsize
+
+\subsubsection*{A9 Material delivery incomplete}
+\bpmncondition{Condition: Material sufficiency gateway returns No.}
+\scriptsize
+\begin{supertabular}{>{\raggedright\arraybackslash}p{0.06\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}}
+\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN Type} & \textbf{Detailed description} & \textbf{Output / Data Object} \\
+\midrule
+A9.01 & Update delivery status to Incomplete & Operations Staff & User Task & Set Delivery Status = Incomplete. & Store Onboarding: Delivery Status = Incomplete \\
+A9.02 & Deliver supplement materials & Operations Staff & Manual Task & Salesforce assigns “Deliver Missing or Replacement Materials” to Operations Staff and resets Delivery Status to Pending; deliver and return to M55. & Supplementary materials \\
+\bottomrule
+\end{supertabular}
+\normalsize
+
+\section*{Pool 2: Franchisee}
+The franchisee pool is an independent process participant. Its activities are listed separately from Milano’s internal workflow. Messages and documents connect the two pools; the franchisee does not execute Milano’s automated status updates.
+
+\subsection*{Main success flow (Franchisee)}
+\scriptsize
+\begin{supertabular}{>{\raggedright\arraybackslash}p{0.06\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}}
+\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN Type} & \textbf{Detailed description} & \textbf{Output / Data Object} \\
+\midrule
+F01 & Start & Franchisee & Message Start Event & Begin the franchisee application interaction. & Franchise request / application interaction \\
+F02 & Receive and fill application form & Franchisee & User Task & Complete the online application form on the Milano partner site. & Application Form [Completed] \\
+F03 & Receive Franchise Contract & Franchisee & Receive Task & Receive the draft agreement (PDF) by email. & Franchise Contract [Draft] \\
+F04 & Sign contract & Franchisee & Manual Task & Sign the franchise agreement. & Franchise Contract [Signed] \\
+F05 & Receive Deposit Request & Franchisee & Receive Task & Receive the payment instructions by email and the “Pay Deposit” task in the partner portal. & Deposit Payment Instruction \\
+F06 & Sign contract & Franchisee & Manual Task & The revised BPMN shows a second signing task after the deposit request; its distinction from the earlier signing task is not specified. & Signed contract \\
+F07 & Upload invoice of deposit & Franchisee & User Task & Upload the deposit invoice in the partner portal for Finance Staff to verify. & Deposit Invoice \\
+F08 & Submit F\&B license & Franchisee & Manual Task & Work the “Apply F\&B License” task in the portal and submit the application to the authority using Milano’s documents. & F\&B Licensing Documents; license application \\
+F09 & Report license result & Franchisee & User Task & Run F\&B Granted (upload the license certificate) or F\&B Declined (upload the rejection document) on the task. & License decision \\
+F10 & Successful or not? & Franchisee & Exclusive Gateway (XOR) & Yes: proceed to construction. No: F-A2. & License decision \\
+F11 & Conduct construction & Franchisee & Manual Task & Construct store according to provided design rules. & Store Design Guidelines [Input]; completed construction \\
+F12 & Waiting inspection & Franchisee & Event-based Gateway & Wait for inspection outcome; qualified: receive materials; not qualified: F-A3. & Inspection outcome \\
+F13 & Receive material package & Franchisee & Manual Task & Receive opening materials supplied by Milano. & Material package \\
+F14 & Grand opening & Franchisee & Manual Task & Conduct store opening. & Opened store \\
+F15 & Make final payment and send invoice & Franchisee & Manual Task & Pay outstanding amount and provide invoice to Finance Staff. & Final Payment Invoice \\
+F16 & End & Franchisee & Terminate End Event & Close franchisee’s successful process. & Process completed \\
+\bottomrule
+\end{supertabular}
+\normalsize
+
+\subsection*{Alternative and exception flows (Milano)}
+
+\subsubsection*{A1 Initial applicant ineligible}
+\bpmncondition{Condition: Initial eligibility screening fails.}
+\scriptsize
+\begin{supertabular}{>{\raggedright\arraybackslash}p{0.06\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}}
+\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN Type} & \textbf{Detailed description} & \textbf{Output / Data Object} \\
+\midrule
+A1.01 & Send rejection mail & Franchise Manager & Manual Task & Inform applicant of initial rejection. & Rejection email \\
+A1.02 & End & Franchise Manager & Terminate End Event & Close the ineligible application. & Application closed \\
+\bottomrule
+\end{supertabular}
+\normalsize
+
+\subsubsection*{A2 Location rejected and revised proposal}
+\bpmncondition{Condition: Location score is below the threshold or on-site verification fails.}
+\scriptsize
+\begin{supertabular}{>{\raggedright\arraybackslash}p{0.06\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}}
+\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN Type} & \textbf{Detailed description} & \textbf{Output / Data Object} \\
+\midrule
+A2.01 & Reject location evaluation & Operations Staff & User Task & Operations Staff sets Location Status = Rejected. Salesforce also rejects automatically when the score fails (M13) or the evaluation task is overdue and unverified. & Location evaluation rejected \\
+A2.02 & Update location status to Rejected & Salesforce System & Service Task & Location Status = Rejected; Salesforce adds 1 to Rejected Locations Count on the Partner Lead. & Location Profile: Rejected \\
+A2.03 & Attempts reached three? & Salesforce System & Exclusive Gateway (XOR) & Count $\geq$ 3: A3. Otherwise request another location. & Rejection count / decision \\
+A2.04 & Send alternatives request & Salesforce System & Service Task & Score failure: assign task “[FR] Provide alternative premises” to the franchisee, due in 3 days (see F-A1). After an on-site rejection the Franchise Manager sends the request. & Alternative request \\
+A2.05 & Receive alternative location & Salesforce System & Receive Task & The franchisee submits a new location, which is scored and evaluated again from M12. & Alternative location details \\
+\bottomrule
+\end{supertabular}
+\normalsize
+
+\subsubsection*{A3 Three location rejections}
+\bpmncondition{Condition: The rejection-count gateway reaches three attempts.}
+\scriptsize
+\begin{supertabular}{>{\raggedright\arraybackslash}p{0.06\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}}
+\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN Type} & \textbf{Detailed description} & \textbf{Output / Data Object} \\
+\midrule
+A3.01 & Update lead status to Not Converted & Salesforce System & Service Task & Set Lead Status = Not Converted when the third location is rejected. & Partner Lead: Lead Status = Not Converted \\
+A3.02 & Send rejection mail & Salesforce System & Service Task & Email “Franchise Lead Rejection” sent automatically when Lead Status = Not Converted. & Rejection email \\
+A3.03 & End & Salesforce System & Terminate End Event & Terminate the application path. & Lead closed \\
+\bottomrule
+\end{supertabular}
+\normalsize
+
+\subsubsection*{A4 Deposit verification timeout}
+\bpmncondition{Condition: Seven-day boundary timer expires on deposit verification.}
+\scriptsize
+\begin{supertabular}{>{\raggedright\arraybackslash}p{0.06\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}}
+\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN Type} & \textbf{Detailed description} & \textbf{Output / Data Object} \\
+\midrule
+A4.01 & Deposit verification deadline & Salesforce System & Timer Event (scheduled daily) & A daily scheduled flow finds Signed contracts still Not Paid after the Deposit Due Date (signing + 7 days). & Deadline expired \\
+A4.02 & Update contract status to Cancelled & Salesforce System & Service Task & Set Contract Status = Cancelled (also when the Deposit Due Date is changed to a past date). & Franchise Contract: Cancelled \\
+A4.03 & Send rejection mail & Salesforce System & Service Task & Email “Notice of Franchise Contract Cancellation” sent when Contract Status = Cancelled. & Cancellation email \\
+A4.04 & End & Salesforce System & Terminate End Event & Close the unpaid contract path. & Contract closed \\
+\bottomrule
+\end{supertabular}
+\normalsize
+
+\subsubsection*{A5 License rejected and replacement premises}
+\bpmncondition{Condition: License rejection message initiates parallel status updates and a replacement search.}
+\scriptsize
+\begin{supertabular}{>{\raggedright\arraybackslash}p{0.06\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}}
+\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN Type} & \textbf{Detailed description} & \textbf{Output / Data Object} \\
+\midrule
+A5.01 & License rejected & Salesforce System & Intermediate Message Event & The franchisee runs F\&B Declined on the Apply F\&B License task and uploads the rejection document (required). & License rejection received \\
+A5.02 & Split rejection actions & Salesforce System & Parallel Gateway (AND) & The F\&B Declined flow and the flow triggered by F\&B License Status = Rejected run the following updates. & Parallel actions initiated \\
+A5.03 & Update F\&B license status to Rejected & Salesforce System & Service Task & Record rejected license. & Location Profile: F\&B License Status = Rejected \\
+A5.04 & Update location status to Finding Alternatives & Salesforce System & Service Task & Set Location Status = Finding Alternative, Rejection Date = today and Alternative Deadline = today + 30 days. & Location Profile: Finding Alternatives \\
+A5.05 & Update contract status to On Hold & Salesforce System & Service Task & Set Contract Status = On Hold and add 1 to F\&B License Rejection Count; at the third rejection the contract is cancelled instead. & Franchise Contract: On Hold \\
+A5.06 & Join rejection actions & Salesforce System & Parallel Gateway (AND) & Continue after the three updates. & Status updates synchronized \\
+A5.07 & Support and confirm alternative premises & Operations Staff & Subprocess & Salesforce assigns “Find Alternative Franchise Premises” to the Franchise Manager; the search must finish within 30 days. & Candidate premises \\
+A5.08 & Support finding alternative premises & Operations Staff & Manual Task & Assist identification of replacement site. & Candidate premises identified \\
+A5.09 & Confirm alternative premises & Operations Staff & Manual Task & Confirm candidate site. & Candidate confirmation \\
+A5.10 & Whose premises? & Operations Staff & Exclusive Gateway (XOR) & Franchisee-proposed: return through link A to scoring. Milano-provided: create replacement record. & Premises-source decision \\
+A5.11 & Create new location record & Operations Staff & User Task & Create a new Location Profile marked Is Alternative Premises and linked to the original location. & New Location Profile \\
+A5.12 & Approve alternative premises & Operations Staff & User Task & Evaluate and approve the replacement site (Location Status = Approved, Evaluation Completed). & Replacement approval \\
+A5.13 & Update location status to Replacement Approved & Salesforce System & Service Task & Set Replacement Approved, link the new location to the contract as Pending Alternative Location and assign “Review and Confirm Franchise Contract Amendment” to the contract owner. & Location Profile: Replacement Approved \\
+A5.14 & Confirm contract amended & Franchise Manager & User Task & Tick Contract Amendment Confirmed on the contract. & Contract amendment confirmation \\
+A5.15 & Change initial location to new location & Salesforce System & Service Task & Replace the contract’s Location Profile with the approved alternative; F\&B license tasks are assigned again (return to M37). & Franchise Contract: updated premises \\
+\bottomrule
+\end{supertabular}
+\normalsize
 \end{appendices}

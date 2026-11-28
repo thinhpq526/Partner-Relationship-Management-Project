@@ -3,12 +3,73 @@
 
 \section{Scope}
 \label{sec:scope}
-Describe the in-scope and out-of-scope processes, users, features, and deliverables.
+The system covers the franchise application lifecycle, from the initial partner request to the official opening of a new store.
+
+\subsection*{1.1. In scope}
+\begin{itemize}
+    \item Lead screening and the application form.
+    \item Location scoring, on-site evaluation and alternative locations.
+    \item Contract creation, signing and amendment.
+    \item Deposit payment and verification, including refund.
+    \item F\&B licensing and alternative premises after a license rejection.
+    \item Construction inspection and reinspection.
+    \item Material delivery, grand opening and final payment.
+\end{itemize}
+
+\subsection*{1.2. Out of scope}
+\begin{itemize}
+    \item Ongoing operation of the store after opening.
+    \item Royalty calculation and recurring franchise fees.
+    \item Marketing, recruitment and training of store staff.
+    \item Real-world activities outside the system, such as the actual site visit, the bank transfer and the application to local authorities. These are recorded in the system only through their results
+\end{itemize}
 
 \section{Actors}
 \label{sec:actors}
-Identify and describe the actors who interact with the proposed Salesforce solution.
+\scriptsize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.15\textwidth}
+                  >{\raggedright\arraybackslash}p{0.09\textwidth}
+                  >{\raggedright\arraybackslash}p{0.58\textwidth}}
+\textbf{Actor} & \textbf{Type} & \textbf{Main responsibilities} \\
+\midrule
+Franchisee & External & Sends the request and documents, completes the application form, proposes locations, signs the contract, pays the deposit and final payment, applies for the F\&B license, builds the store, checks delivered materials \\
+Franchise Manager & Internal & Reviews leads, sends the application form or a rejection, sends and confirms the contract, approves alternative premises and contract amendments \\
+Operations Staff & Internal & Conducts the on-site evaluation of a location that passed scoring, confirms location evaluation, prepares F\&B license documents, runs construction inspection and reinspection, delivers materials, supports the grand opening, confirms final payment, cancels the contract when needed \\
+Finance Officer & Internal & Verifies the all types of payment and updates the deposit status, including refund \\
+System (Salesforce) & & Calculates location scores, updates statuses, assigns tasks, sends emails and requests, and runs timers \\
+\bottomrule
+\end{tabular}
+\normalsize
 
 \section{Business Rules, Assumptions, Constraints}
 \label{sec:business_rules}
-Document business rules, assumptions, and constraints that affect the design and implementation.
+\subsection*{3.1. Business Rules}
+\scriptsize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.25\textwidth}
+                  >{\raggedright\arraybackslash}p{0.57\textwidth}}
+\textbf{Business Requirements} & \textbf{Business Rules} \\
+\midrule
+UC01:Franchise Application \& Initial Screening & \textbf{Lead Eligibility:} BR-UC01-001: Liquid capital $\geq$ 70\% of total initial investment. BR-UC01-002: Debt-to-investment ratio $\leq$ 30\% \textbf{Location Eligibility}: BR-UC01-003: Premises area $\geq$ 50 m$^{2}$. BR-UC01-004: Premises frontage $\geq$ 5 m. BR-UC01-005: Foot traffic $\geq$ 100 people/hour. \textbf{Location Scoring}: BR-UC01-006: Location Score weight - Area (35\%), Frontage (25\%), Foot Traffic (40\%). BR-UC01-007: Location Score $\geq$ 60 for preliminary qualification. \\
+UC02: Franchise Contract Management & \textbf{Contract Creation}: BR-UC02-001: A Draft Contract can only be created after initial location approval. \textbf{Contract Signing}: BR-UC02-002: Contract Status changes to “Signed” only after signing confirmation. \textbf{Contract Rejection}: BR-UC03-003: Declined contract offers must be recorded as “Cancelled”. \\
+UC03: Deposit Payment & \textbf{Payment Deadline}: BR-UC03-001: The deposit must be paid within 7 days after the day contract is signed. \textbf{Payment Verification}: BR-UC03-002: Deposit Status changes to “Paid” only after Finance Staff verifies. \textbf{Overdue Payment}: BR-UC03-003: The contract is cancelled if the deposit is not paid and there is no verification before the deadline. \\
+UC04: F\&B License & BR-UC04-001: If the F\&B license application is rejected, a 30-day window opens for an alternative premise from Milano or the franchisee BR-UC04-002: If no alternative premise is confirmed within 30 days, the contract is Cancelled, the deposit is refunded \\
+UC05: Construction Inspection & BR-UC05-001: The first inspection will be conducted after 2 months starting when Onboarding Status = Design \& Construction BR-UC05-002: The reinspection will be conducted after 1 month from the day of first inspection BR-UC05-003: The contract is terminated with compensation to the franchisor if the reinspection fails \\
+\bottomrule
+\end{tabular}
+\normalsize
+
+\subsection*{3.2. Assumptions}
+\begin{itemize}
+    \item Franchisees provide accurate and complete information when submitting applications.
+    \item Internal departments update their assigned tasks and progress in Salesforce.
+    \item The company has established criteria for evaluating premises and approving franchise applications.
+    \item Deposit payments and refunds are verified by the responsible financial personnel.
+    \item Local authorities provide the official decision regarding premises approval.
+\end{itemize}
+
+\subsection*{3.3. Constraints}
+\begin{itemize}
+    \item The process depends on the accuracy and completeness of information provided by franchisees.
+    \item Delays in external approvals may affect the overall store opening schedule.
+    \item The effectiveness of automated notifications and status updates depends on the correct configuration of Salesforce CRM.
+\end{itemize}

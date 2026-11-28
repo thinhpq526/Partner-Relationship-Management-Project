@@ -1,4 +1,37 @@
 \chapter{Discussion}
 \label{ch:discussion}
 
-Interpret the achieved results in relation to the objectives and KPIs. Discuss benefits, limitations, deviations from the proposed design, and implications for the business.
+\section{Benefits of the Proposed System}
+\label{sec:benefits}
+The proposed Salesforce-based PRM system addresses the operational challenges identified in Milano Coffee House's franchise management process.
+
+\begin{itemize}
+    \item \textbf{Improved Information Management:} Centralizing franchisee profiles, location evaluations, contracts, payment records, and onboarding progress allows employees to access relevant information in one system, improving data consistency and process visibility.
+    \item \textbf{Standardized Location Evaluation:} Automated location scoring based on area (35\%), frontage (25\%), and foot traffic (40\%) reduces manual calculations and supports more consistent preliminary assessments.
+    \item \textbf{Better Deadline Management:} Automated timers, reminders, and status updates help monitor critical deadlines, including the 7-day deposit payment period, 30-day alternative-premises period, and construction inspection schedules.
+    \item \textbf{Improved Interdepartmental Coordination:} Automated task assignments and notifications help coordinate responsibilities among the Franchise Manager, Operations Staff, and Finance Officer, reducing the risk of missed or duplicated tasks.
+    \item \textbf{More Effective Exception Handling:} Clearly defined workflows for rejected F\&B licenses, overdue deposits, and failed construction inspections ensure that exceptional situations are handled according to established business rules.
+\end{itemize}
+
+\section{Limitations and Challenges}
+\label{sec:limitations}
+Despite its potential benefits, the proposed system also has several limitations.
+
+\begin{itemize}
+    \item \textbf{Dependence on Data Accuracy:} The system relies on accurate information entered by franchisees and employees. Incorrect premises information or payment records may affect subsequent decisions and automated processes.
+    \item \textbf{External Dependencies:} Certain activities, such as F\&B license approval and premises compliance, depend on external authorities. Salesforce can monitor these activities but cannot control the decisions or processing time of external parties.
+    \item \textbf{Implementation Complexity:} The process involves multiple objects, interconnected records, automated flows, and time-based conditions. Incorrect configuration may result in inaccurate status updates or unintended workflow execution.
+    \item \textbf{User Adoption:} Employees from different departments must consistently update records and follow the standardized workflow for the system to operate effectively.
+\end{itemize}
+
+\section{Recommendations for Improvement}
+\label{sec:recommendations}
+To maximize the effectiveness of the PRM system, several improvements can be considered:
+
+\begin{itemize}
+    \item \textbf{Enhance Dashboard and Reporting:} Develop management dashboards to monitor franchise applications, location approval rates, overdue payments, construction progress, and store opening performance.
+    \item \textbf{Strengthen Deadline Notifications:} Implement automated email reminders before important deadlines and escalation notifications when responsible employees fail to complete assigned tasks.
+    \item \textbf{Improve Data Validation:} Apply mandatory fields, validation rules, and standardized data formats to minimize incomplete or inaccurate information.
+    \item \textbf{Optimize Process Monitoring:} Regularly review process performance to identify bottlenecks, particularly in location evaluation, contract processing, and construction inspections.
+    \item \textbf{Provide User Training:} Train employees across departments to ensure consistent use of Salesforce and proper execution of their assigned responsibilities.
+\end{itemize}

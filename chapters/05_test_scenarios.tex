@@ -1,74 +1,47 @@
 \chapter{Test Scenario}
 \label{ch:test_scenario}
 
+\section*{1. Test approach}
+The Salesforce solution was tested against 25 scenarios covering the main success path and every exception branch of the BPMN model in Section III. Tests were run in the Salesforce Developer org with one user for each internal role: Franchise Manager, Operations Staff, Finance Staff and one franchisee account on the partner portal. Each scenario refers to the BPMN step numbers in Section III, so the configuration behind a step is described there and is not repeated here.
+
+Timers of 7 and 30 days cannot be waited out during testing. They were simulated by moving the Deposit Due Date or the Alternative Deadline to a past date; the scheduled flows then process the record in their next daily run. The 2-month and 1-month inspection timers were simulated by recording the inspection result directly.
+
 \scriptsize
-\tablecaption{Test Scenario Backlog}
-\tablefirsthead{
-\textbf{User Story Title} & \textbf{Story (As a..., I want to... so that ...)} & \textbf{Acceptance Criteria (Given/When/Then)} \\
-\midrule}
-\tablehead{
-\textbf{User Story Title} & \textbf{Story (As a..., I want to... so that ...)} & \textbf{Acceptance Criteria (Given/When/Then)} \\
-\midrule}
-\tabletail{\bottomrule}
-\begin{supertabular}{>{\raggedright\arraybackslash}p{0.20\textwidth}
-                    >{\raggedright\arraybackslash}p{0.27\textwidth}
-                    >{\raggedright\arraybackslash}p{0.43\textwidth}}
-\textbf{Partner Lead Registration \& Qualification} &
-As a \textbf{Franchise Sales Staff}, I want to capture and qualify incoming franchise applications so that only financially and operationally eligible candidates move forward to site evaluation. &
-\textbf{1) Happy Path: Qualify an eligible Partner Lead}\par
-\textbf{i.} Given the Sales Staff is logged into the Milano Franchise Management app on Salesforce.\par
-\textbf{ii.} When the staff creates a new \texttt{Partner Lead} record with valid contact details, investment budget $\geq$ 500M VND, and sets Status to ``Qualified''.\par
-\textbf{iii.} Then the system saves the \texttt{Partner Lead} record.\par
-\textbf{iv.} And enables conversion/creation of a corresponding \texttt{Location Profile} for site assessment. \\
-&
-&
-\textbf{2) Exception Path: Reject lead with insufficient budget}\par
-\textbf{i.} Given a candidate submits an application with an investment budget below the minimum threshold.\par
-\textbf{ii.} When the Sales Staff updates the Status to ``Unqualified''.\par
-\textbf{iii.} Then the system records the rejection reason and prevents contract creation for this lead. \\
-\textbf{Location Profile Submission \& Assessment} &
-As a \textbf{Franchisee (Partner)}, I want to submit and track my proposed store location details on the Partner Portal so that Milano Coffee House can evaluate and approve my premises quickly. &
-\textbf{1) Happy Path: Franchisee submits a new Location Profile}\par
-\textbf{i.} Given the Franchisee (e.g., Nguyen Minh Triet) is logged into the Partner Portal.\par
-\textbf{ii.} When the Franchisee navigates to \texttt{Location Profiles}, clicks ``New'', enters valid address, floor area, frontage width, and rental price, and clicks ``Save''.\par
-\textbf{iii.} Then the new \texttt{Location Profile} record is created with Owner set to the Franchisee.\par
-\textbf{iv.} And the record becomes visible to the internal Operations/Survey team for review. \\
-&
-&
-\textbf{2) Alternative Path: Operations Staff approves the Location Profile}\par
-\textbf{i.} Given an Operations Staff opens a submitted \texttt{Location Profile} in CRM.\par
-\textbf{ii.} When the staff completes the site score and changes Assessment Status to ``Approved''.\par
-\textbf{iii.} Then the Franchisee sees the updated ``Approved'' status immediately upon refreshing their Partner Portal. \\
-&
-&
-\textbf{3) Exception Path: Data privacy isolation across partners}\par
-\textbf{i.} Given Franchisee A is logged into the Partner Portal.\par
-\textbf{ii.} When Franchisee A opens the \texttt{Location Profiles} list view.\par
-\textbf{iii.} Then only Franchisee A's own location records are displayed, and records belonging to other franchisees are hidden. \\
-\textbf{Franchise Contract Management} &
-As an \textbf{Operations Manager}, I want to generate and track franchise contracts linked to approved locations so that legal terms, franchise fees, and contract validity are centralized. &
-\textbf{1) Happy Path: Create and activate a Franchise Contract}\par
-\textbf{i.} Given a \texttt{Location Profile} has been marked as ``Approved''.\par
-\textbf{ii.} When the Operations Manager creates a linked \texttt{Franchise Contract} with start date, end date, franchise fee, and sets Status to ``Signed''.\par
-\textbf{iii.} Then the contract is saved and linked to the partner's Account.\par
-\textbf{iv.} And the Franchisee can view the contract terms in read-only mode on the \texttt{Franchise Contracts} tab of the Partner Portal. \\
-&
-&
-\textbf{2) Exception Path: Prevent Franchisee from editing signed contract terms}\par
-\textbf{i.} Given a Franchisee is viewing their active \texttt{Franchise Contract} on the Partner Portal.\par
-\textbf{ii.} When the Franchisee attempts to modify the franchise fee or contract end date.\par
-\textbf{iii.} Then the system restricts editing on locked financial/legal fields to preserve contract integrity. \\
-\textbf{Store Onboarding \& Launch Tracking} &
-As a \textbf{Franchisee}, I want to monitor and update my store setup milestones on the Partner Portal so that I can coordinate construction, equipment delivery, and staff training before the grand opening. &
-\textbf{1) Happy Path: Track and update onboarding milestones}\par
-\textbf{i.} Given a \texttt{Franchise Contract} is signed and a \texttt{Store Onboarding Status} record is initialized.\par
-\textbf{ii.} When the Franchisee logs into the Partner Portal, opens their \texttt{Store Onboarding Status}, updates ``Construction Progress'' to ``Completed'', and saves.\par
-\textbf{iii.} Then the overall onboarding completion percentage/status updates automatically.\par
-\textbf{iv.} And the Operations Staff can monitor the real-time readiness on the internal Salesforce Dashboard. \\
-&
-&
-\textbf{2) Exception Path: Block grand opening launch if mandatory steps are incomplete}\par
-\textbf{i.} Given a store still has ``Equipment Delivery'' or ``Barista Training'' marked as ``In Progress''.\par
-\textbf{ii.} When a user tries to change the Onboarding Stage to ``Ready for Grand Opening''.\par
-\textbf{iii.} Then the system displays a validation error message requiring all prerequisite milestones to be completed first. \\
+\setlength{\tabcolsep}{2pt}
+\begin{supertabular}{>{\raggedright\arraybackslash}p{0.03\textwidth}
+                  >{\raggedright\arraybackslash}p{0.07\textwidth}
+                  >{\raggedright\arraybackslash}p{0.09\textwidth}
+                  >{\raggedright\arraybackslash}p{0.14\textwidth}
+                  >{\raggedright\arraybackslash}p{0.13\textwidth}
+                  >{\raggedright\arraybackslash}p{0.16\textwidth}
+                  >{\raggedright\arraybackslash}p{0.20\textwidth}}
+\textbf{index} & \textbf{Scenario ID} & \textbf{Module / Stage} & \textbf{Test Scenario} & \textbf{Pre-conditions} & \textbf{Test steps} & \textbf{Expected result} \\
+\midrule
+0 & TS-LEAD-01 & Lead Screening & Verify that an eligible franchise lead receives the application form. & Lead has sent a franchise request email and provided related documents for screening & 1. Franchise Manager receives the request email and reviews the lead's documents\par 2. Franchise Manager evaluates the lead as eligible\par 3. Franchise Manager sends the application form to the eligible lead & 1. The lead receives the application form \\
+1 & TS-LEAD-02 & & Verify that an ineligible franchise lead receives a rejection email and the process terminates. & & 1. Franchise Manager receives the request email and reviews the lead's documents\par 2. Franchise Manager evaluates the lead as ineligible\par 3. Franchise Manager sends rejection email to the ineligible lead & 1. The lead receives the rejection email and the process ends \\
+2 & TS-LEAD-03 & Application Form & Verify that submitting a completed application form creates both a Partner Lead record and a Location Profile record with status updated to Negotiating and Evaluating. & Eligible lead has received the application form from the Franchise Manager & 1. Franchisee fills out the application form with required personal and location details.\par 2. Franchisee submits the completed application form. & Partner Lead record (Negotiating) and Location Profile record (Evaluating) have been created. \\
+3 & TS-LOC-01 & Location Scoring & Verify that a proposed location scoring >= threshold triggers on-site evaluation assignment. & Partner Lead record (Negotiating) and Location Profile record (Evaluating) have been created. & 1. System calculates the proposed location score.\par 2. System evaluates the score as >= threshold & 1. Location passes initial scoring and location rejected count remains unchanged\par 2. System automatically assigns the on-site evaluation task to Operations Executive \\
+4 & TS-LOC-02 & & Verify that a proposed location scoring < threshold (with attempts < 3) updates status to Rejected and sends an alternative location request to the franchisee. & Partner Lead record (Negotiating) and Location Profile record (Evaluating) have been created with location rejected count < 3 & 1. System calculates the proposed location score.\par 2. System evaluates the score as < threshold & 1. Location updates to Rejected and location rejected count increases by 1 (still < 3)\par 2. Franchisee receives the alternative location request from system \\
+5 & TS-LOC-03 & & Verify that a franchisee failing location scoring >= 3 times has their lead status set to Not Converted, receives a rejection email, and terminates the process. & Location scoring or on-site evaluation fails when current rejected\_count = 2 & 1. System calculates the location score and the result is below the threshold (or the Operations staff rejects the on-site evaluation) & 1. Location status updates to Rejected, Location rejected count = 3\par 2. Lead status updates to Not Converted\par 3. Franchisee receives the rejection email and the process terminates \\
+6 & TS-LOC-04 & On-site Evaluation & Verify that confirming a verified on-site evaluation updates the location status to Approved. & 1. Location passed scoring stage\par 2. On-site evaluation task has been assigned\par 3. Operations Executive has conducted the site visit and verified the actual premises meets all franchise criteria & 1. Operations staff confirms the location evaluation in the system & 1. Task marks completed\par 2. Location status updates to Approved\par 3. Location rejected count is unchanged \\
+7 & TS-LOC-05 & & Verify that rejecting an on-site evaluation updates the location status to Rejected & & 1. Operations staff rejects the location evaluation in the system & 1. Task marks completed\par 2. Location status updates to Rejected\par 3. Location rejected count increase by 1 \\
+8 & TS-LOC-06 & Alternative Location (due to low score/unverified on-site evaluation) & Verify that submitting an alternative location by creating new location profile record re-triggers location scoring and location status updating. & 1. Previous location failed scoring or on-site evaluation\par 2. Location rejected count < 3\par 3. Franchisee has received the alternative location request\par 4. Location status = Rejected & 1. Franchisee create a new location profile for alternative location & 1. Location score is calculated\par 2. Location status updates to Rejected (if score < threshold) /Approved (if score >= threshold) \\
+9 & TS-CON-01 & Contract Creation & Verify that when no prior contract exists, a draft contract is created, sent, signed, and updated to Signed, triggering deposit payment request and verification. & 1. Location status = Approved\par 2. No franchise contract exists for this location profile & 1. System creates contract record and sends the draft contract to the franchisee\par 2. Both parties sign the contract\par 3. Franchise Manager confirms the signed contract in the system & 1. Franchise contract is created in the system\par 2. Contract status = Signed\par 3. System sends a deposit payment request to the franchisee\par 4. System assigns deposit verification to Finance Officer\par 5. Review status = Signed Contract\par 6. Lead status = Converted \\
+10 & TS-CON-02 & Contract Amendment & Verify that when a contract already exists (e.g., after premises replacement), the system skips creating a new contract and routes directly to contract amendment. & 1. Previous F\&B license was rejected\par 2. Franchise submitted their own alternative premise\par 3. New location profile's status = Approved & 1. Operation Staff creates new alternative location profile\par 2. Operation Staff fills new location information and tick 'Is alternatives premise' box\par 3. Franchise Manager tick 'Alternative Premises Approved' box & 1. New location is updated \\
+11 & TS-CON-03 & Deposit Payment & Verify that uploading and verifying the deposit invoice within 7 days updates deposit status to Paid and assigns F\&B licensing document preparation. & 1. Contract status = Signed\par 2. Franchisee has received the deposit payment request\par 3. 7-day verification timer is active & 1. Franchisee transfers the deposit and uploads the deposit invoice\par 2. Finance Officer reviews and verifies the deposit payment in the system within 7 days & 1. Deposit status = Paid\par 2. System assigns the F\&B licensing documents preparation task to Operations Staff\par 3. Review Status updates to 'Awaiting Premises Approval'\par 4.Assign Franchisee to apply F\&B License \\
+12 & TS-CON-04 & & Verify that if the deposit payment is not verified within 7 days, the contract status updates to Cancelled, a rejection email is sent, and the process terminates. & & Wait until the 7-day timer expires without the Finance Officer verifying the deposit. & 1. Contract status = Cancelled\par 2. Systems sends a rejection email to the franchisee\par 3. Process ends \\
+13 & TS-LIC-01 & F\&B Licensing & Verify that when the F\&B license is granted, the onboarding status updates to Design \& Construction, design rules are sent, and construction inspection is assigned. & 1. Deposit status = Paid\par 2. Franchisee has submitted the license application & 1. Franchisee receives official approval from local authorities and updates the license result as passed & 1. Onboarding status = Design and Construction \& Review Status = Under construction\par 2. System sends store design rules to the franchisee\par 3. System assigns the construction inspection task to Operations staff\par 4. F\&B License = 'Approved' \\
+14 & TS-LIC-02 & & Verify that when the F\&B license is rejected, the location status updates to Finding Alternatives and the contract status updates to On hold. & & 1. Franchisee receives official approval from local authorities and updates the license result as failed & 1. Location status = Finding Alternatives\par 2. Contract status = On hold\par 3. F\&B License = 'Rejected' \\
+15 & TS-PRM-01 & Alternative Location (due to license rejection) & Verify that selecting Milano's alternative premise creates a new location record, updates status to Replacement Approved, amends the contract, and returns to F\&B license submission. & 1. F\&B license status = Rejected\par 2. Both parties already agreed with this location\par 3. 30-day timer has activated & 1. Operations staff creates new location profile\par 2. Franchise Manager approves alternative premises and confirm amend contract in the system & 1. Location status = Replacement Approved\par 2. In the Franchise Contract, initial location changes into new location \\
+16 & TS-PRM-02 & & Verify that selecting the franchisee's own alternative premise within 30 days routes back to location profile creation and scoring & 1. F\&B license status = Rejected\par 2. Franchisee chooses his/her own location\par 3. 30-day timer has activated & 1. Franchise creates new location profile and marks it as alternative premises & 1. Location status = Evaluating\par 2. F\&B license status = Not submitted \\
+17 & TS-PRM-03 & & Verify that if no alternative premise is confirmed within 30 days, the contract status updates to Cancelled, the deposit is refunded, a rejection email is sent, and the process terminates. & 1. F\&B license status = Rejected\par 2. 30-day timer has activated & 1. 30 days pass without any alternative premises being confirmed & 1. Operations staff updates contract status to cancelled\par 2. System sends rejection mail\par 3. Finance staff updates deposit status to 'Refunded' \\
+18 & TS-INS-01 & Construction Inspection & Verify that passing the initial construction inspection (after 2 months) updates the onboarding status to Material Delivery. & 1. Onboarding status = Design and Construction\par 2. Franchisee has received store design rules and complete construction\par 3. The 2-month construction timer has elapsed & 1. Operations staff conducts the physical site inspection\par 2. Operations staff verify the inspection result as Passed in the system & 1. Onboarding status = Material Delivery \\
+19 & TS-INS-02 & & Verify that failing the initial construction inspection updates opening status to Delayed, updates inspection round to Reinspection, and sends a defect fix request with a 1 month timer. & 1. Onboarding status = Design and Construction\par 2. The 2-month construction timer has elapsed & 1. Operations staff conducts the physical site inspection\par 2. Operations staff enters the inspection result as Failed in the system & 1. Operations staff updates opening status to Delayed\par 2. System updates inspection round to Reinspection\par 3. System sends a defect fix request \\
+20 & TS-INS-03 & Reinspection & Verify that passing construction reinspection after fixing defects updates the onboarding status to Material Delivery. & 1. 1-month reinspection timer expired\par 2. Franchisee received fix request & 1. Operations staff conduct reinspection\par 2. Update Inspection Round to Reinspection' in the system & 1. Onboarding status = Material Delivery \\
+21 & TS-INS-04 & & Verify that failing construction reinspection updates contract status to Cancelled, sends a rejection email, terminates the contract with compensation, and ends the process. & & & 1. Contract status = Cancelled\par 2. Franchisee receives rejection email\par 3. Contract terminated and franchisor receives compensation \\
+22 & TS-MAT-01 & Material Delivery & Verify that delivering sufficient materials updates delivery status to Complete and onboarding status to Ready for Opening. & 1. Onboarding status = Material Delivery & 1. Operations staff delivers the full material package to the store\par 2. Franchisee checks and confirms all items are complete at site & 1. Operations staff updates delivery status to Complete and onboarding status to Ready for Opening \\
+23 & TS-MAT-02 & & Verify that delivering insufficient materials updates delivery status to Incomplete and triggers supplementary material delivery before marking Ready for Opening. & & 1. Operations staff delivers the full material package to the store\par 2. Franchisee checks and report insufficient materials & 1. Operations staff updates delivery status to Incomplete\par 2. Operations staff deliver supplement materials and update delivery status to Complete and onboarding status to Ready for Opening \\
+24 & TS-PAY-01 & Final Payment & Verify that confirming the franchisee's final payment invoice updates contract status to Completed and ends the onboarding workflow. & 1. Store grand opening has been completed & 1. Franchisee makes the final payment and uploads the final payment invoice\par 2. Finance staff verifies and confirms the final payment in the system & 1. System updates contract status to Completed\par 2. Both the Franchisee and Operations workflows terminate \\
+\bottomrule
 \end{supertabular}
+\normalsize
