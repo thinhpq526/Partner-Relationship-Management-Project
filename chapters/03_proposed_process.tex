@@ -1,36 +1,9 @@
-\chapter{Proposed Process}
+\chapter{Business Process Model and Notation}
 \label{ch:proposed_process}
 
-\section*{1. Activation triggers and outcomes}
-\scriptsize
+This section models the proposed franchise onboarding process in BPMN and shows how it is implemented in Salesforce. The process starts when a prospective franchisee sends a franchise request and ends when the final payment is confirmed and the franchise contract is completed, or earlier when an application, location or contract is rejected or cancelled.
 
-\vspace{0.8em}
-\captionof{table}{Activation Triggers and Outcomes}
-\vspace{0.6em}
-
-\tablefirsthead{
-\toprule
-\textbf{Stage} & \textbf{Activation trigger} & \textbf{Result / outcome} \\
-\midrule}
-\tablehead{
-\toprule
-\textbf{Stage} & \textbf{Activation trigger} & \textbf{Result / outcome} \\
-\midrule}
-\tabletail{\midrule}
-\tablelasttail{\bottomrule}
-\begin{supertabular}{>{\raggedright\arraybackslash}p{0.18\textwidth}
-                  >{\raggedright\arraybackslash}p{0.34\textwidth}
-                  >{\raggedright\arraybackslash}p{0.30\textwidth}}
-Application & Franchise request received; eligible applicant submits form. & Partner Lead (Lead Status Negotiating, Review Status Evaluating Location) and Location Profile (Evaluating) created by the application-form flow; ineligible applicant notified. \\
-Location evaluation & Location data submitted or revised; automatic scoring, then on-site evaluation within 3 days. & Approved location, or Rejected with an alternative request; the third rejected location sets the lead to Not Converted and sends a rejection email. \\
-Contracting & Approved location; existing-contract decision. & Draft contract created and emailed with the agreement PDF; signing confirmed by the Franchise Manager; replacement premises routed to amendment (A5). \\
-Deposit & Contract signing confirmed; deposit request issued. & Deposit Paid after Finance verification within 7 days of signing; otherwise the contract is cancelled automatically and a cancellation email is sent. \\
-Licensing & Deposit Paid; licensing tasks assigned; franchisee reports the result in the partner portal (F\&B Granted / F\&B Declined). & Granted starts onboarding; Declined sets F\&B Rejected, location Finding Alternative and contract On Hold (the third license rejection cancels the contract). \\
-Replacement premises & License rejection and alternative search initiated. & Replacement Approved and contract amended; after 30 days without a replacement the contract is cancelled and a refund is raised if the deposit was paid. \\
-Onboarding & F\&B License Status = Approved. & Store Onboarding at Design \& Construction with a 2-month inspection task and design-guideline email; pass leads to Material Delivery; fail leads to reinspection after 1 month or cancellation. \\
-Opening and settlement & Delivery Status = Complete; final payment confirmed by Finance. & Onboarding Grand Opening, Opening Status Opened, lead Grand Opening and final-payment task for Finance; contract Completed when that task is completed. \\
-\end{supertabular}
-\normalsize
+The BPMN diagram is available at \href{https://drive.google.com/file/d/11ndVdPszfnGSgb7qW4ObTJQBtjkCtA1K/view?usp=sharing}{BPMN diagram}.
 
 \begin{figure}[htbp]
 \centering
@@ -39,265 +12,137 @@ Opening and settlement & Delivery Status = Complete; final payment confirmed by 
 \label{fig:bpmn_diagram}
 \end{figure}
 
-\section*{2. Pool 1: Milano Coffee House}
-The Milano Coffee House pool contains four lanes: Salesforce System, Franchise Manager, Operations Staff and Finance Staff. Activities performed by the franchisee are documented separately in Section 3. The main success path is described first, followed by deviations. Gateways, events and parallel status updates are grouped into single rows below; the full step-by-step description is given in Appendix [X].
-
-\subsection*{2.1. Main success flow}
+\section{Activation triggers and outcomes}
+\label{sec:activation_triggers}
 \scriptsize
-
 \vspace{0.8em}
-\captionof{table}{Main Success Flow - Milano Coffee House}
+\captionof{table}{Activation Triggers and Outcomes}\label{tab:activation_triggers}
 \vspace{0.6em}
-
-\tablefirsthead{
-\toprule
-\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN type} & \textbf{Description} \\
-\midrule}
-\tablehead{
-\toprule
-\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN type} & \textbf{Description} \\
-\midrule}
-\tabletail{\midrule}
-\tablelasttail{\bottomrule}
-\begin{supertabular}{>{\raggedright\arraybackslash}p{0.07\textwidth}
-                  >{\raggedright\arraybackslash}p{0.16\textwidth}
-                  >{\raggedright\arraybackslash}p{0.14\textwidth}
-                  >{\raggedright\arraybackslash}p{0.14\textwidth}
-                  >{\raggedright\arraybackslash}p{0.31\textwidth}}
-M02 & Screen lead & Franchise Manager & Manual Task & Assess the applicant's eligibility from the request documents. \\
-M03 & Eligible? & Franchise Manager & Exclusive Gateway & Eligible: M04. Ineligible: A1. \\
-M04 & Send application form & Franchise Manager & Manual Task & Send the online application form to the eligible applicant. \\
-M05--M11 & Receive application and create records & Salesforce System & Service Tasks (parallel) & The application flow creates the Partner Lead (Lead Status Negotiating, Review Status Evaluating Location) and its Location Profile (Evaluating). \\
-M12 & Score proposed location & Salesforce System & Service Task & Score = Area 35\% + Frontage 25\% + Foot traffic 40\%. \\
-M13 & Score meets threshold? & Salesforce System & Exclusive Gateway & Pass (area $\geq$ 50 m$^{2}$, frontage $\geq$ 5 m, foot traffic $\geq$ 100/hour, score $\geq$ 60): M14. Fail: A2. \\
-M14 & Assign on-site evaluation & Salesforce System & Service Task & Task “Evaluate Franchise Location” for Operations Staff, due in 3 days. \\
-M15 & Conduct on-site evaluation & Operations Staff & Manual Task & Inspect the premises and verify the submitted information. \\
-M16 & Location verified? & Operations Staff & Exclusive Gateway & Verified: M17. Not verified, or task overdue: A2. \\
-M17--M18 & Confirm evaluation and approve location & Operations Staff & User Task & Tick Location Evaluation Verified and set Location Status = Approved before the task deadline. \\
-M19 & Contract already exists? & Salesforce System & Exclusive Gateway & No: M20. Yes (replacement premises): A5. \\
-M20--M21 & Create and send draft contract & Salesforce System & Service / Send Task & Create the contract (Draft, Deposit Not Paid) and email the agreement PDF to the franchisee. \\
-M22--M23 & Sign and confirm contract & Franchise Manager & Manual / User Task & Sign the agreement with the franchisee and confirm the signing in Salesforce. \\
-M24--M30 & Signing updates & Salesforce System & Service / Send Tasks (parallel) & Contract Signed with Signing Date; Lead Converted; Review Status Signed Contract; deposit instructions emailed with a due date of signing + 7 days; “Pay Deposit” task for the franchisee and “Verify Franchise Deposit Payment” task for Finance Staff. \\
-M31 & Verify deposit payment & Finance Staff & User Task & Tick Deposit Payment Verified before the due date; otherwise A4. \\
-M32--M36 & Deposit and licensing updates & Salesforce System & Service Tasks (parallel) & Deposit Status Paid; Review Status Awaiting Premises Approval; “Prepare F\&B License Application” task for Operations Staff and “Apply F\&B License” task for the franchisee. \\
-M37 & Provide F\&B licensing documents & Operations Staff & User Task & Supply the application documents to the franchisee. \\
-M39--M40 & License result? & Salesforce System & Event-based Gateway & The franchisee reports Granted (certificate uploaded) or Declined (A5) in the partner portal. \\
-M41--M47 & Start onboarding & Salesforce System & Service / Send Tasks (parallel) & F\&B License Approved; Review Status Under Construction; Store Onboarding created at Design \& Construction; “Initial Construction Inspection” task due in 2 months; design guidelines emailed. \\
-M48--M49 & Inspect construction and record result & Operations Staff & Manual / User Task & Inspect against the design standards and set Inspection Result. \\
-M50 & Inspection passed? & Operations Staff & Exclusive Gateway & Passed: M51. Failed: A7. \\
-M51 & Move to material delivery & Salesforce System & Service Task & Stage Material Delivery; “Deliver Setup Material Package” task for Operations Staff, due in 7 days. \\
-M52 & Deliver material package & Operations Staff & Manual Task & Deliver the opening materials to the store. \\
-M53 & Sufficient materials? & Operations Staff & Exclusive Gateway & Yes: M55. No: A9. \\
-M55 & Update delivery status to Complete & Operations Staff & User Task & Set Delivery Status = Complete. \\
-M54, M56--M63 & Opening updates & Salesforce System & Service Tasks (parallel) & Stage Grand Opening, Opening Status Opened, Review Status Grand Opening; “Confirm Final Payment” task for Finance Staff, due in 7 days. \\
-M58 & Support grand opening & Operations Staff & Manual Task & Provide operational support during the opening. \\
-M64 & Confirm final payment & Finance Staff & User Task & Complete the Confirm Final Payment task after checking the final invoice. \\
-M65--M66 & Complete contract & Salesforce System & Service Task & Contract Status = Completed; the process ends. \\
-\bottomrule
-\end{supertabular}
-\normalsize
-
-\subsection*{2.2. Alternative and exception flows}
-\textbf{A1 – Ineligible applicant:} the Franchise Manager emails a rejection and the application closes.
-
-\textbf{A2 – Location rejected:} a location is rejected when its score fails, the on-site evaluation fails, or the evaluation task becomes overdue. Salesforce sets Location Status = Rejected and adds 1 to the lead’s Rejected Locations Count. Below three rejections, the franchisee receives the “[FR] Provide alternative premises” task (due in 3 days) and the new location is scored again from M12.
-
-\textbf{A3 – Three rejected locations:} Salesforce sets Lead Status = Not Converted and emails the rejection; the process ends.
-
-\textbf{A4 – Deposit timeout:} if the deposit is not verified within 7 days of signing, a daily scheduled flow cancels the contract and emails the franchisee; the process ends.
-
-\textbf{A5 – License rejected and replacement premises:} the franchisee reports Declined and uploads the rejection document. Salesforce sets F\&B License Status = Rejected, Location Status = Finding Alternative with a 30-day deadline and Contract Status = On Hold, and assigns the search to the Franchise Manager; a third license rejection cancels the contract. A site proposed by the franchisee returns to scoring. A site provided by Milano is created as an alternative Location Profile, approved by Operations Staff and set to Replacement Approved; after the Franchise Manager confirms the amendment, the contract moves to the new location and the licensing tasks are assigned again (M37).
-
-\textbf{A6 – Replacement search timeout:} if no replacement is approved within 30 days, Salesforce cancels the contract, marks the location Alternative Search Expired, emails the franchisee and raises a refund task when the deposit was paid. Staff refund the deposit and set Deposit Status = Refunded.
-
-\textbf{A7 – Inspection failed:} Salesforce moves the store to the Reinspection round, sets Opening Status = Delayed and Reinspection Date = initial inspection + 1 month, and assigns the reinspection task. Operations Staff send the defect-fix request and reinspect after one month: pass returns to M51, fail follows A8.
-
-\textbf{A8 – Reinspection failed:} Salesforce cancels the contract with the reason “Failed construction reinspection” and emails the franchisee; staff complete the termination and compensation.
-
-\textbf{A9 – Incomplete delivery:} Operations Staff set Delivery Status = Incomplete; Salesforce assigns “Deliver Missing or Replacement Materials” and resets the status to Pending until the remaining materials are delivered (M55).
-
-\section*{3. Pool 2: Franchisee}
-The franchisee pool is an independent process participant. Its activities are listed separately from Milano’s internal workflow. Messages and documents connect the two pools; the franchisee does not execute Milano’s automated status updates.
-
-\subsection*{3.1. Main success flow}
-\scriptsize
-
-\vspace{0.8em}
-\captionof{table}{Main Success Flow - Franchisee}
-\vspace{0.6em}
-
-\tablefirsthead{
-\toprule
-\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN type} & \textbf{Description} \\
-\midrule}
-\tablehead{
-\toprule
-\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN type} & \textbf{Description} \\
-\midrule}
-\tabletail{\midrule}
-\tablelasttail{\bottomrule}
-\begin{supertabular}{>{\raggedright\arraybackslash}p{0.07\textwidth}
-                  >{\raggedright\arraybackslash}p{0.16\textwidth}
-                  >{\raggedright\arraybackslash}p{0.14\textwidth}
-                  >{\raggedright\arraybackslash}p{0.14\textwidth}
-                  >{\raggedright\arraybackslash}p{0.31\textwidth}}
-F02 & Fill application form & Franchisee & User Task & Complete the online application form on the partner site. \\
-F03--F04 & Receive and sign contract & Franchisee & Receive / Manual Task & Receive the draft agreement by email and sign it. \\
-F05 & Receive deposit request & Franchisee & Receive Task & Receive the payment instructions by email and the “Pay Deposit” task in the portal. \\
-F06 & Sign contract & Franchisee & Manual Task & Second signing step shown in the BPMN after the deposit request. \\
-F07 & Upload deposit invoice & Franchisee & User Task & Upload the invoice in the portal for Finance Staff to verify. \\
-F08 & Submit F\&B license & Franchisee & Manual Task & Apply to the authority using Milano’s documents (“Apply F\&B License” task). \\
-F09--F10 & Report license result & Franchisee & User Task / Gateway & Run F\&B Granted (upload certificate) or F\&B Declined (upload rejection document). Declined: F-A2. \\
-F11 & Conduct construction & Franchisee & Manual Task & Build the store according to the design guidelines. \\
-F12 & Wait for inspection & Franchisee & Event-based Gateway & Qualified: F13. Not qualified: F-A3. \\
-F13--F14 & Receive materials and open store & Franchisee & Manual Task & Receive the material package and hold the grand opening. \\
-F15 & Make final payment & Franchisee & Manual Task & Pay the remaining amount and send the final invoice to Finance Staff. \\
-\bottomrule
-\end{supertabular}
-\normalsize
-
-\subsection*{3.2. Alternative and exception flows}
-\textbf{F-A1 – Revised location (with A2):} the franchisee receives the alternative-premises task in the portal and submits a new location for rescoring.
-
-\textbf{F-A2 – Replacement search (with A5, A6):} the franchisee finds a new site or accepts Milano’s premises within 30 days and resubmits the license; otherwise the contract is cancelled and the deposit refunded.
-
-\textbf{F-A3 – Construction defects (with A7, A8):} the franchisee fixes the defects before the reinspection; if the reinspection fails, the contract is terminated with compensation.
-
-\section*{4. Data setup}
-The solution uses four custom objects. Tables 1 to 4 list, for each object, the fields that the flows read or update, with the BPMN steps. Standard fields such as Owner and record name are omitted.
-
-\subsection*{4.1 Partner Lead}
-\scriptsize
-
-\vspace{0.8em}
-\captionof{table}{Partner Lead Data Setup}
-\vspace{0.6em}
-
-\tablefirsthead{
-\toprule
-\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
-\midrule}
-\tablehead{
-\toprule
-\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
-\midrule}
-\tabletail{\midrule}
-\tablelasttail{\bottomrule}
-\begin{supertabular}{>{\raggedright\arraybackslash}p{0.28\textwidth}
-                  >{\raggedright\arraybackslash}p{0.16\textwidth}
-                  >{\raggedright\arraybackslash}p{0.38\textwidth}}
-Email (Email\_\_c) & Email & Recipient of the automated contract, deposit and design emails \\
-Lead Status (Lead\_Status\_\_c) & Picklist & Negotiating / Converted / Not Converted \\
-Review Status (Review\_Status\_\_c) & Picklist & Evaluating Location / Signed Contract / Awaiting Premises Approval / Under Construction / Grand Opening / Cancelled \\
-Rejected Locations Count (Rejected\_Locations\_Count\_\_c) & Number & Rejected locations so far; the third closes the lead \\
-Expected Premises Address, Registered Region, Phone Number, Expected Investment Capital & Text, Phone, Currency & Applicant details from the application form \\
-\bottomrule
-\end{supertabular}
-\normalsize
-
-\subsection*{4.2 Location Profile}
-\scriptsize
-
-\vspace{0.8em}
-\captionof{table}{Location Profile Data Setup}
-\vspace{0.6em}
-
 \tablefirsthead{\toprule
-\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
+\textbf{Stage} & \textbf{Activation trigger} & \textbf{Result / outcome} \\
 \midrule}
 \tablehead{\toprule
-\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
+\textbf{Stage} & \textbf{Activation trigger} & \textbf{Result / outcome} \\
 \midrule}
 \tabletail{\midrule}
 \tablelasttail{\bottomrule}
-\begin{supertabular}{>{\raggedright\arraybackslash}p{0.28\textwidth}
-                  >{\raggedright\arraybackslash}p{0.16\textwidth}
-                  >{\raggedright\arraybackslash}p{0.38\textwidth}}
-Partner Lead (Partner\_Lead\_\_c) & Lookup (Partner Lead) & Links the location to the applicant \\
-Premises Address, Area (m$^{2}$), Frontage, Foot Traffic/Hour & Text, Number & Inputs for location scoring \\
-Location Score (Location\_Score\_\_c) & Number & Weighted score: Area 35\%, Frontage 25\%, Foot traffic 40\% \\
-Location Status (Location\_Status\_\_c) & Picklist & Evaluating / Approved / Rejected / Finding Alternative / Replacement Approved \\
-Verified Area, Verified Frontage & Number & Measurements taken on site \\
-Location Evaluation Verified (Location\_Evaluation\_Verified\_\_c) & Checkbox & Ticked by Operations Staff when the site is confirmed \\
-F\&B License Status (F\_B\_License\_Status\_\_c) & Picklist & Not Submitted / Pending / Approved / Rejected \\
-Rejection Date, Alternative Deadline & Date & Start and end of the 30-day replacement window \\
-Is Alternative Premises, Original Location Profile, Alternative Premises Approved, Evaluation Completed & Checkbox, Lookup (Location Profile) & Mark and link a replacement location and its approval \\
-\bottomrule
+\begin{supertabular}{@{}>{\raggedright\arraybackslash}p{0.20\textwidth}
+                  >{\raggedright\arraybackslash}p{0.38\textwidth}
+                  >{\raggedright\arraybackslash}p{0.38\textwidth}@{}}
+Application & Franchise request received; eligible applicant submits form. & Partner Lead (Lead Status Negotiating, Review Status Evaluating Location) and Location Profile (Evaluating) created by the application-form flow; ineligible applicant notified. \\ 
+\midrule
+Location evaluation & Location data submitted or revised; automatic scoring, then on-site evaluation. & Approved location, or Rejected with an alternative request; the third rejected location sets the lead to Not Converted and sends a rejection email. \\ 
+\midrule
+Contracting & Approved location; existing-contract decision. & Draft contract created and emailed with the agreement PDF; signing confirmed by the Franchise Manager; replacement premises routed to amendment (A5). \\ 
+\midrule
+Deposit & Contract signing confirmed; deposit request issued. & Deposit Paid after Finance verification within 7 days of signing; otherwise the contract is cancelled automatically and a cancellation email is sent. \\ 
+\midrule
+Licensing & Deposit Paid; licensing tasks assigned; franchisee reports the result in the partner portal (F\&B Granted / F\&B Declined). & Granted starts onboarding; Declined sets F\&B Rejected, location Finding Alternative and contract On Hold (the third license rejection cancels the contract). \\ 
+\midrule
+Replacement premises & License rejection and alternative search initiated. & Replacement Approved and contract amended; after 30 days without a replacement the contract is cancelled and a refund is raised if the deposit was paid. \\ 
+\midrule
+Onboarding & F\&B License Status = Approved. & Store Onboarding at Design \& Construction with a 2-month inspection task and design-guideline email; pass leads to Material Delivery; fail leads to reinspection after 1 month or cancellation. \\ 
+\midrule
+Opening and settlement & Delivery Status = Complete; final payment confirmed by Finance. & Onboarding Grand Opening, Opening Status Opened, lead Grand Opening and final-payment task for Finance; contract Completed when that task is completed. \\
 \end{supertabular}
 \normalsize
 
-\subsection*{4.3 Franchise Contract}
+\section{Process flow overview}
+\label{sec:process_flow_overview}
+
+The BPMN model has two pools. The franchisor (Milano Coffee House) pool holds the internal workflow in four lanes: Salesforce System, Franchise Manager, Operations Staff and Finance Staff. The franchisee pool is a separate participant, connected to Milano through emails, documents and tasks in the partner portal. Steps are numbered by pool and path: M for Milano’s main flow, A for Milano’s alternative and exception flows, F for the franchisee’s main flow and F-A for the franchisee’s exception flows. This section gives an overview of the flows; the step-by-step description is given in the \href{https://docs.google.com/document/d/1GSeBwxXDuH7Es9Mda8t7r2RG7NISPtWYvkvoGT16r5w/edit?tab=t.0}{Full BPMN Step Description}.
+
+\subsection{Franchisor pool}
+
+\subsubsection{Main success flow}
+
+The main flow runs from the franchise request (M01) to the completed contract (M66) in five phases:
+
+\begin{itemize}
+\item \textbf{Application and location evaluation (M01--M18):} the Franchise Manager screens the applicant and sends the application form. The submitted form creates the Partner Lead and its Location Profile; Salesforce scores the location, and Operations Staff verify it on site within 3 days.
+\item \textbf{Contract and deposit (M19--M36):} Salesforce creates the draft contract and emails it to the franchisee. Once the Franchise Manager confirms the signing, the franchisee has 7 days to pay the deposit, which Finance Staff verify.
+\item \textbf{F\&B licensing (M37--M47):} Operations Staff supply the licensing documents and the franchisee applies to the authority. A granted license starts store onboarding and sends the design guidelines to the franchisee.
+\item \textbf{Construction and inspection (M48--M50):} the franchisee builds the store, and Operations Staff inspect it two months after the Onboarding Stage changes to Design \& Construction.
+\item \textbf{Delivery, opening and settlement (M51--M66):} Operations Staff deliver the material package and support the grand opening. Finance Staff then confirm the final payment, which completes the contract.
+\end{itemize}
+
+Salesforce performs most status changes, task assignments and emails in these phases automatically; the flows behind each step are listed in Section~\ref{sec:salesforce_flow_mapping}.
+
+\subsubsection{Alternative and exception flows}
+
+Nine alternative paths (A1--A9) branch from the gateways and timers of the main flow. They fall into three groups:
+
+\begin{itemize}
+\item \textbf{Rejection before the contract (A1--A3):} an ineligible applicant is rejected; a rejected location leads to a request for alternative premises; a third rejected location closes the lead as Not Converted.
+\item \textbf{Deposit and licensing deadlines (A4--A6):} a deposit not verified within 7 days cancels the contract. A rejected F\&B license puts the contract On Hold and opens a 30-day search for replacement premises; if none is approved in time, the contract is cancelled and the deposit refunded.
+\item \textbf{Construction and delivery (A7--A9):} a failed inspection delays the opening and schedules a reinspection one month later; a failed reinspection terminates the contract; an incomplete delivery triggers a supplementary delivery.
+\end{itemize}
+
+\subsection{Franchisee pool}
+
+The franchisee’s main flow (F01--F16) mirrors Milano’s phases: the franchisee fills in the application form, signs the contract, pays the deposit and uploads the invoice, applies for the F\&B license and reports the result in the portal, builds the store, receives the materials, opens the store and makes the final payment. Its three exception flows answer Milano’s: F-A1 provides an alternative location (A2), F-A2 searches for replacement premises after a license rejection (A5, A6), and F-A3 fixes construction defects before the reinspection (A7, A8).
+
+The full step tables for both pools, covering 66 Milano steps, nine Milano exception flows, 16 franchisee steps and three franchisee exception flows with the performer, BPMN type and output of each step, are given in the \href{https://docs.google.com/document/d/1GSeBwxXDuH7Es9Mda8t7r2RG7NISPtWYvkvoGT16r5w/edit?tab=t.0}{Full BPMN Step Description}.
+
+\section{Data dictionary}
+\label{sec:data_dictionary}
+
+This data dictionary defines the key custom fields of the four objects that carry the process: Partner Lead, Location Profile, Franchise Contract and Store Onboarding Status. For each field it gives the label and API name, the data type and the allowed values or meaning. Only the fields that move a record from one stage to the next are listed; standard fields such as Owner and record name are omitted.
+
 \scriptsize
-
 \vspace{0.8em}
-\captionof{table}{Franchise Contract Data Setup}
+\captionof{table}{Data Dictionary}\label{tab:data_dictionary}
 \vspace{0.6em}
-
 \tablefirsthead{\toprule
-\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
+\textbf{Data entity} & \textbf{Field (API name)} & \textbf{Allowed values / description} \\
 \midrule}
 \tablehead{\toprule
-\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
+\textbf{Data entity} & \textbf{Field (API name)} & \textbf{Allowed values / description} \\
 \midrule}
 \tabletail{\midrule}
 \tablelasttail{\bottomrule}
-\begin{supertabular}{>{\raggedright\arraybackslash}p{0.28\textwidth}
-                  >{\raggedright\arraybackslash}p{0.16\textwidth}
-                  >{\raggedright\arraybackslash}p{0.38\textwidth}}
-Partner Lead, Location Profile & Lookup & Applicant and premises covered by the contract \\
-Contract Status (Contract\_Status\_\_c) & Picklist & Draft / Signed / On Hold / Cancelled / Completed \\
-Signing Date (Signing\_Date\_\_c) & Date & Set when signing is confirmed \\
-Deposit Due Date (Deposit\_Due\_Date\_\_c) & Date & Signing Date + 7 days \\
-Deposit Payment Verified (Deposit\_Payment\_Verified\_\_c) & Checkbox & Ticked by Finance Staff after checking the invoice \\
-Deposit Status (Deposit\_Status\_\_c) & Picklist & Not Paid / Paid / Refunded \\
-Refund Status (Refund\_Status\_\_c) & Picklist & Not Required / Pending Refund / Refunded \\
-F\&B License Rejection Count (F\_B\_License\_Rejection\_Count\_\_c) & Number & License rejections so far; the third cancels the contract \\
-Pending Alternative Location (Pending\_Alternative\_Location\_\_c) & Lookup (Location Profile) & Approved replacement waiting for the amendment \\
-Contract Amendment Confirmed (Contract\_Amendment\_Confirmed\_\_c) & Checkbox & Ticked by the Franchise Manager to apply the new location \\
-Cancellation Reason (Cancellation\_Reason\_\_c) & Long text & Reason recorded on automatic cancellation \\
-\bottomrule
+\begin{supertabular}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}
+                  >{\raggedright\arraybackslash}p{0.30\textwidth}
+                  >{\raggedright\arraybackslash}p{0.48\textwidth}@{}}
+Partner Lead & Lead Status (Lead\_Status\_\_c) & Negotiating / Converted / Not Converted \\ 
+\midrule
+Partner Lead & Review Status (Review\_Status\_\_c) & Evaluating Location / Signed Contract / Awaiting Premises Approval / Under Construction / Grand Opening / Cancelled \\ 
+\midrule
+Location Profile & Location Score (Location\_Score\_\_c) & Weighted score: Area 35\%, Frontage 25\%, Foot traffic 40\% \\ 
+\midrule
+Location Profile & Location Status (Location\_Status\_\_c) & Evaluating / Approved / Rejected / Finding Alternative / Replacement Approved \\ 
+\midrule
+Location Profile & F\&B License Status (F\_B\_License\_Status\_\_c) & Not Submitted / Pending / Approved / Rejected \\ 
+\midrule
+Location Profile & Rejection Date, Alternative Deadline & Start and end of the 30-day replacement window \\ 
+\midrule
+Franchise Contract & Contract Status (Contract\_Status\_\_c) & Draft / Signed / On Hold / Cancelled / Completed \\ 
+\midrule
+Franchise Contract & Deposit Status (Deposit\_Status\_\_c) & Not Paid / Paid / Refunded \\ 
+\midrule
+Franchise Contract & Refund Status (Refund\_Status\_\_c) & Not Required / Pending Refund / Refunded \\ 
+\midrule
+Store Onboarding Status & Onboarding Stage (Onboarding\_Stage\_\_c) & Design \& Construction / Material Delivery / Grand Opening (also Not Started, Design, Construction, Completed) \\ 
+\midrule
+Store Onboarding Status & Inspection Round (Insspection\_Round\_\_c) & Initial / Reinspection \\ 
+\midrule
+Store Onboarding Status & Inspection Result (Inspection\_Result\_\_c) & Pending / Passed / Failed \\ 
+\midrule
+Store Onboarding Status & Delivery Status (Delivery\_Status\_\_c) & Pending / Incomplete / Complete \\ 
+\midrule
+Store Onboarding Status & Opening Status (Opening\_Status\_\_c) & On Schedule / Delayed / Opened \\
 \end{supertabular}
 \normalsize
 
-\subsection*{4.4 Store Onboarding Status}
-\scriptsize
+\section{Salesforce flow mapping}
+\label{sec:salesforce_flow_mapping}
 
-\vspace{0.8em}
-\captionof{table}{Store Onboarding Status Data Setup}
-\vspace{0.6em}
-
-\tablefirsthead{\toprule
-\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
-\midrule}
-\tablehead{\toprule
-\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
-\midrule}
-\tabletail{\midrule}
-\tablelasttail{\bottomrule}
-\begin{supertabular}{>{\raggedright\arraybackslash}p{0.28\textwidth}
-                  >{\raggedright\arraybackslash}p{0.16\textwidth}
-                  >{\raggedright\arraybackslash}p{0.38\textwidth}}
-Franchise Contract, Location Profile & Lookup & Contract and store being onboarded \\
-Onboarding Stage (Onboarding\_Stage\_\_c) & Picklist & Design \& Construction / Material Delivery / Grand Opening (also Not Started, Design, Construction, Completed) \\
-Initial Inspection Date, Reinspection Date & Date & Initial inspection + 2 months; reinspection = initial + 1 month \\
-Inspection Round (Insspection\_Round\_\_c) & Picklist & Initial / Reinspection \\
-Inspection Result (Inspection\_Result\_\_c) & Picklist & Pending / Passed / Failed \\
-Delivery Status (Delivery\_Status\_\_c) & Picklist & Pending / Incomplete / Complete \\
-Opening Status (Opening\_Status\_\_c) & Picklist & On Schedule / Delayed / Opened \\
-Scheduled Opening Date, Actual Opening Date & Date & Planned and actual opening dates \\
-\bottomrule
-\end{supertabular}
-\normalsize
-
-\section*{5. Salesforce flow mapping}
-Each automated BPMN step is implemented by one of the active flows below. Screen flows are run by a user (Franchise Manager or franchisee); record-triggered flows run when the stated field changes; scheduled flows run daily at 16:00 (UTC+7).
+Each automated BPMN step is implemented by one of the active flows below. Screen flows are run by a user (Franchise Manager or franchisee); record-triggered flows run when the stated field changes; scheduled flows run daily.
 
 \scriptsize
-
 \vspace{0.8em}
-\captionof{table}{Salesforce Flow Mapping}
+\captionof{table}{Salesforce Flow Mapping}\label{tab:salesforce_flow_mapping}
 \vspace{0.6em}
-
 \tablefirsthead{\toprule
 \textbf{Salesforce flow} & \textbf{Type / trigger} & \textbf{Automated actions} \\
 \midrule}
@@ -306,44 +151,77 @@ Each automated BPMN step is implemented by one of the active flows below. Screen
 \midrule}
 \tabletail{\midrule}
 \tablelasttail{\bottomrule}
-\begin{supertabular}{>{\raggedright\arraybackslash}p{0.30\textwidth}
+\begin{supertabular}{@{}>{\raggedright\arraybackslash}p{0.32\textwidth}
                   >{\raggedright\arraybackslash}p{0.21\textwidth}
-                  >{\raggedright\arraybackslash}p{0.31\textwidth}}
-S1 - Franchise Partner Application Form & Screen flow on the partner site & Creates Partner Lead and Location Profile, scores the location, sets Evaluating or Rejected, assigns the alternative-premises task. \\
-S1bb - Location\_Score\_LPTab & Before save: Location Profile created & Calculates the location score for profiles entered directly. \\
-Create Location for Qualified Partner & After save: Lead Status = Qualified & Creates the initial Location Profile (Pending Evaluation) when a lead is qualified manually. \\
-S2 - Assign Evaluation Task for New Location & After save: Location Status = Evaluating & Evaluation task for Operations Staff, due in 3 days. \\
-Auto Evaluate Franchise Location & Before save: Evaluating to Approved/Rejected & Checks the evaluation is verified before the task deadline. \\
-S3.1 - Complete Location Evaluation Task & After save: Location Approved or Rejected & Closes the evaluation task. \\
-Reject Overdue Unverified Locations & Scheduled daily & Rejects locations whose evaluation task is overdue and unverified. \\
-Reject Location When Evaluation Task Becomes Overdue & After save: evaluation task due date changed & Same rejection when the due date is moved into the past. \\
-Location: Count Rejections \& Update Partner Lead & After save: Location Status = Rejected & Adds to Rejected Locations Count; at 3 sets Lead Status = Not Converted. \\
-Send Franchise Lead Rejection Email & After save: Lead Status = Not Converted & Sends the lead rejection email. \\
-Auto Create Franchise Contract After location approval & After save: Location Approved (not alternative) & Creates the Draft contract and emails the agreement PDF. \\
-Confirm Franchise Contract Signing & Screen flow on the contract & Contract Signed with signing date; Lead Converted; Review Status Signed Contract. \\
-Verify Franchise Deposit Payment & After save: Contract Status = Signed & Deposit due date (+7 days), payment-instruction email, Finance verification task. \\
-assign partner pay deposit & After save: Contract Status = Signed & “Pay Deposit” task for the franchisee. \\
-Auto Confirm Franchise Deposit Payment & Before save: Deposit Payment Verified ticked & Accepts verification only before the due date. \\
-Auto Complete Deposit Verification Task & After save: Deposit Payment Verified = true & Deposit Paid, verification task closed, Review Status Awaiting Premises Approval. \\
-Cancel Unpaid Franchise Contracts & Scheduled daily & Cancels Signed contracts still unpaid after the due date. \\
-Cancel Unpaid Contract When Deposit Deadline Changes to past date & Before save: due date changed & Cancels when the due date is moved into the past. \\
-Send Franchise Contract Rejection Email & After save: Contract Status = Cancelled & Sends the contract cancellation email. \\
-Assign F\&B License Task After Contract Signed & After save: Signed and Paid, or amendment confirmed & Preparation task for Operations Staff and Apply F\&B License task for the franchisee (+7 days). \\
-Assign License Preparation Task & After save: Deposit Status = Paid & Creates a second pair of licensing tasks (+3 days), duplicating the flow above. \\
-Share Contract \& Location with Partner Task Owner & After save: task created & Shares the contract (Edit) and location (Read) with the partner who receives the task. \\
-F\&B License Granted Button & Screen flow on the task (portal) & Requires the certificate upload; task Completed, F\&B Approved, Review Status Under Construction. \\
-F\&B License Declined Button & Screen flow on the task (portal) & Requires the rejection document; task Completed, F\&B Rejected, Finding Alternative, contract On Hold. \\
-Approve / Update F\&B License on Task Completion & After save: task “Apply for F\&B License” Completed & Sets F\&B Approved when that task is completed. \\
-Start Store Onboarding After License Approval & After save: F\&B License Status = Approved & Store Onboarding at Design \& Construction; inspection task due in 2 months. \\
-Create Onboarding After License Approval & After save: F\&B License Status = Approved & Creates onboarding if missing and emails the design guidelines. \\
-location\_profiles & After save: F\&B License Status = Rejected & 30-day deadline, contract On Hold, alternative-search task; third rejection cancels the contract. \\
-Process Approved Alternative Premises & After save: alternative location Approved & Replacement Approved, pending location on the contract, amendment review task. \\
-alternative premises & After save: Alternative Premises Approved & Replacement Approved and “Amend Franchise Contract” task for Operations Staff. \\
-Apply Confirmed Contract Amendment & Before save: Contract Amendment Confirmed & Moves the contract to the approved alternative location. \\
-Check Alternative Premises Deadline & Scheduled daily & Cancels the contract, Alternative Search Expired, Pending Refund and refund task. \\
-Manage Store Onboarding Progress & After save: Store Onboarding updated & Inspection pass, failure and reinspection, delivery incomplete. \\
-Set Grand Opening When Delivery Complete & After save: Delivery Status = Complete & Grand Opening, Opened, lead Grand Opening, Confirm Final Payment task. \\
+                  >{\raggedright\arraybackslash}p{0.47\textwidth}@{}}
+S1 - Franchise Partner Application Form & Screen flow on the partner site & Creates Partner Lead and Location Profile, scores the location, sets Evaluating or Rejected, assigns the alternative-premises task. \\ 
+\midrule
+S1bb - Location\_Score\_LPTab & Before save: Location Profile created & Calculates the location score for profiles entered directly. \\ 
+\midrule
+Create Location for Qualified Partner & After save: Lead Status = Qualified & Creates the initial Location Profile (Pending Evaluation) when a lead is qualified manually. \\ 
+\midrule
+S2 - Assign Evaluation Task for New Location & After save: Location Status = Evaluating & Evaluation task for Operations Staff. \\ 
+\midrule
+Auto Evaluate Franchise Location & Before save: Evaluating to Approved/Rejected & Checks the evaluation is verified before the task deadline. \\ 
+\midrule
+S3.1 - Complete Location Evaluation Task & After save: Location Approved or Rejected & Closes the evaluation task. \\ 
+\midrule
+Reject Overdue Unverified Locations & Scheduled daily & Rejects locations whose evaluation task is overdue and unverified. \\ 
+\midrule
+Reject Location When Evaluation Task Becomes Overdue & After save: evaluation task due date changed & Same rejection when the due date is moved into the past. \\ 
+\midrule
+Location: Count Rejections \& Update Partner Lead & After save: Location Status = Rejected & Adds to Rejected Locations Count; at 3 sets Lead Status = Not Converted. \\ 
+\midrule
+Send Franchise Lead Rejection Email & After save: Lead Status = Not Converted & Sends the lead rejection email. \\ 
+\midrule
+Auto Create Franchise Contract After location approval & After save: Location Approved (not alternative) & Creates the Draft contract and emails the agreement PDF. \\ 
+\midrule
+Confirm Franchise Contract Signing & Screen flow on the contract & Contract Signed with signing date; Lead Converted; Review Status Signed Contract. \\ 
+\midrule
+Verify Franchise Deposit Payment & After save: Contract Status = Signed & Deposit due date (+7 days), payment-instruction email, Finance verification task. \\ 
+\midrule
+assign partner pay deposit & After save: Contract Status = Signed & “Pay Deposit” task for the franchisee. \\ 
+\midrule
+Auto Confirm Franchise Deposit Payment & Before save: Deposit Payment Verified ticked & Accepts verification only before the due date. \\ 
+\midrule
+Auto Complete Deposit Verification Task & After save: Deposit Payment Verified = true & Deposit Paid, verification task closed, Review Status Awaiting Premises Approval. \\ 
+\midrule
+Cancel Unpaid Franchise Contracts & Scheduled daily & Cancels Signed contracts still unpaid after the due date. \\ 
+\midrule
+Cancel Unpaid Contract When Deposit Deadline Changes to past date & Before save: due date changed & Cancels when the due date is moved into the past. \\ 
+\midrule
+Send Franchise Contract Rejection Email & After save: Contract Status = Cancelled & Sends the contract cancellation email. \\ 
+\midrule
+Assign F\&B License Task After Contract Signed & After save: Signed and Paid, or amendment confirmed & Preparation task for Operations Staff and Apply F\&B License task for the franchisee (+7 days). \\ 
+\midrule
+Assign License Preparation Task & After save: Deposit Status = Paid & Creates a second pair of licensing tasks (+3 days), duplicating the flow above. \\ 
+\midrule
+Share Contract \& Location with Partner Task Owner & After save: task created & Shares the contract (Edit) and location (Read) with the partner who receives the task. \\ 
+\midrule
+F\&B License Granted Button & Screen flow on the task (portal) & Requires the certificate upload; task Completed, F\&B Approved, Review Status Under Construction. \\ 
+\midrule
+F\&B License Declined Button & Screen flow on the task (portal) & Requires the rejection document; task Completed, F\&B Rejected, Finding Alternative, contract On Hold. \\ 
+\midrule
+Approve / Update F\&B License on Task Completion & After save: task “Apply for F\&B License” Completed & Sets F\&B Approved when that task is completed. \\ 
+\midrule
+Start Store Onboarding After License Approval & After save: F\&B License Status = Approved & Store Onboarding at Design \& Construction; inspection task due in 2 months. \\ 
+\midrule
+Create Onboarding After License Approval & After save: F\&B License Status = Approved & Creates onboarding if missing and emails the design guidelines. \\ 
+\midrule
+location\_profiles & After save: F\&B License Status = Rejected & 30-day deadline, contract On Hold, alternative-search task; third rejection cancels the contract. \\ 
+\midrule
+Process Approved Alternative Premises & After save: alternative location Approved & Replacement Approved, pending location on the contract, amendment review task. \\ 
+\midrule
+alternative premises & After save: Alternative Premises Approved & Replacement Approved and “Amend Franchise Contract” task for Operations Staff. \\ 
+\midrule
+Apply Confirmed Contract Amendment & Before save: Contract Amendment Confirmed & Moves the contract to the approved alternative location. \\ 
+\midrule
+Check Alternative Premises Deadline & Scheduled daily & Cancels the contract, Alternative Search Expired, Pending Refund and refund task. \\ 
+\midrule
+Manage Store Onboarding Progress & After save: Store Onboarding updated & Inspection pass, failure and reinspection, delivery incomplete. \\ 
+\midrule
+Set Grand Opening When Delivery Complete & After save: Delivery Status = Complete & Grand Opening, Opened, lead Grand Opening, Confirm Final Payment task. \\ 
+\midrule
 Complete Contract After Final Payment Confirmed & After save: Confirm Final Payment task Completed & Sets Contract Status = Completed. \\
-\bottomrule
 \end{supertabular}
 \normalsize
