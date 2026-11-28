@@ -1,13 +1,26 @@
-\chapter{Proposed Process (BPMN)}
+\chapter{Proposed Process}
 \label{ch:proposed_process}
 
 \section*{1. Activation triggers and outcomes}
 \scriptsize
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.18\textwidth}
+
+\vspace{0.8em}
+\captionof{table}{Activation Triggers and Outcomes}
+\vspace{0.6em}
+
+\tablefirsthead{
+\toprule
+\textbf{Stage} & \textbf{Activation trigger} & \textbf{Result / outcome} \\
+\midrule}
+\tablehead{
+\toprule
+\textbf{Stage} & \textbf{Activation trigger} & \textbf{Result / outcome} \\
+\midrule}
+\tabletail{\midrule}
+\tablelasttail{\bottomrule}
+\begin{supertabular}{>{\raggedright\arraybackslash}p{0.18\textwidth}
                   >{\raggedright\arraybackslash}p{0.34\textwidth}
                   >{\raggedright\arraybackslash}p{0.30\textwidth}}
-\textbf{Stage} & \textbf{Activation trigger} & \textbf{Result / outcome} \\
-\midrule
 Application & Franchise request received; eligible applicant submits form. & Partner Lead (Lead Status Negotiating, Review Status Evaluating Location) and Location Profile (Evaluating) created by the application-form flow; ineligible applicant notified. \\
 Location evaluation & Location data submitted or revised; automatic scoring, then on-site evaluation within 3 days. & Approved location, or Rejected with an alternative request; the third rejected location sets the lead to Not Converted and sends a rejection email. \\
 Contracting & Approved location; existing-contract decision. & Draft contract created and emailed with the agreement PDF; signing confirmed by the Franchise Manager; replacement premises routed to amendment (A5). \\
@@ -16,8 +29,7 @@ Licensing & Deposit Paid; licensing tasks assigned; franchisee reports the resul
 Replacement premises & License rejection and alternative search initiated. & Replacement Approved and contract amended; after 30 days without a replacement the contract is cancelled and a refund is raised if the deposit was paid. \\
 Onboarding & F\&B License Status = Approved. & Store Onboarding at Design \& Construction with a 2-month inspection task and design-guideline email; pass leads to Material Delivery; fail leads to reinspection after 1 month or cancellation. \\
 Opening and settlement & Delivery Status = Complete; final payment confirmed by Finance. & Onboarding Grand Opening, Opening Status Opened, lead Grand Opening and final-payment task for Finance; contract Completed when that task is completed. \\
-\bottomrule
-\end{longtable}
+\end{supertabular}
 \normalsize
 
 \begin{figure}[htbp]
@@ -32,13 +44,26 @@ The Milano Coffee House pool contains four lanes: Salesforce System, Franchise M
 
 \subsection*{2.1. Main success flow}
 \scriptsize
+
+\vspace{0.8em}
+\captionof{table}{Main Success Flow - Milano Coffee House}
+\vspace{0.6em}
+
+\tablefirsthead{
+\toprule
+\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN type} & \textbf{Description} \\
+\midrule}
+\tablehead{
+\toprule
+\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN type} & \textbf{Description} \\
+\midrule}
+\tabletail{\midrule}
+\tablelasttail{\bottomrule}
 \begin{supertabular}{>{\raggedright\arraybackslash}p{0.07\textwidth}
                   >{\raggedright\arraybackslash}p{0.16\textwidth}
                   >{\raggedright\arraybackslash}p{0.14\textwidth}
                   >{\raggedright\arraybackslash}p{0.14\textwidth}
                   >{\raggedright\arraybackslash}p{0.31\textwidth}}
-\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN type} & \textbf{Description} \\
-\midrule
 M02 & Screen lead & Franchise Manager & Manual Task & Assess the applicant's eligibility from the request documents. \\
 M03 & Eligible? & Franchise Manager & Exclusive Gateway & Eligible: M04. Ineligible: A1. \\
 M04 & Send application form & Franchise Manager & Manual Task & Send the online application form to the eligible applicant. \\
@@ -96,13 +121,26 @@ The franchisee pool is an independent process participant. Its activities are li
 
 \subsection*{3.1. Main success flow}
 \scriptsize
+
+\vspace{0.8em}
+\captionof{table}{Main Success Flow - Franchisee}
+\vspace{0.6em}
+
+\tablefirsthead{
+\toprule
+\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN type} & \textbf{Description} \\
+\midrule}
+\tablehead{
+\toprule
+\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN type} & \textbf{Description} \\
+\midrule}
+\tabletail{\midrule}
+\tablelasttail{\bottomrule}
 \begin{supertabular}{>{\raggedright\arraybackslash}p{0.07\textwidth}
                   >{\raggedright\arraybackslash}p{0.16\textwidth}
                   >{\raggedright\arraybackslash}p{0.14\textwidth}
                   >{\raggedright\arraybackslash}p{0.14\textwidth}
                   >{\raggedright\arraybackslash}p{0.31\textwidth}}
-\textbf{No.} & \textbf{Step} & \textbf{Performer} & \textbf{BPMN type} & \textbf{Description} \\
-\midrule
 F02 & Fill application form & Franchisee & User Task & Complete the online application form on the partner site. \\
 F03--F04 & Receive and sign contract & Franchisee & Receive / Manual Task & Receive the draft agreement by email and sign it. \\
 F05 & Receive deposit request & Franchisee & Receive Task & Receive the payment instructions by email and the “Pay Deposit” task in the portal. \\
@@ -130,11 +168,24 @@ The solution uses four custom objects. Tables 1 to 4 list, for each object, the 
 
 \subsection*{4.1 Partner Lead}
 \scriptsize
+
+\vspace{0.8em}
+\captionof{table}{Partner Lead Data Setup}
+\vspace{0.6em}
+
+\tablefirsthead{
+\toprule
+\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
+\midrule}
+\tablehead{
+\toprule
+\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
+\midrule}
+\tabletail{\midrule}
+\tablelasttail{\bottomrule}
 \begin{supertabular}{>{\raggedright\arraybackslash}p{0.28\textwidth}
                   >{\raggedright\arraybackslash}p{0.16\textwidth}
                   >{\raggedright\arraybackslash}p{0.38\textwidth}}
-\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
-\midrule
 Email (Email\_\_c) & Email & Recipient of the automated contract, deposit and design emails \\
 Lead Status (Lead\_Status\_\_c) & Picklist & Negotiating / Converted / Not Converted \\
 Review Status (Review\_Status\_\_c) & Picklist & Evaluating Location / Signed Contract / Awaiting Premises Approval / Under Construction / Grand Opening / Cancelled \\
@@ -146,11 +197,22 @@ Expected Premises Address, Registered Region, Phone Number, Expected Investment 
 
 \subsection*{4.2 Location Profile}
 \scriptsize
+
+\vspace{0.8em}
+\captionof{table}{Location Profile Data Setup}
+\vspace{0.6em}
+
+\tablefirsthead{\toprule
+\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
+\midrule}
+\tablehead{\toprule
+\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
+\midrule}
+\tabletail{\midrule}
+\tablelasttail{\bottomrule}
 \begin{supertabular}{>{\raggedright\arraybackslash}p{0.28\textwidth}
                   >{\raggedright\arraybackslash}p{0.16\textwidth}
                   >{\raggedright\arraybackslash}p{0.38\textwidth}}
-\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
-\midrule
 Partner Lead (Partner\_Lead\_\_c) & Lookup (Partner Lead) & Links the location to the applicant \\
 Premises Address, Area (m$^{2}$), Frontage, Foot Traffic/Hour & Text, Number & Inputs for location scoring \\
 Location Score (Location\_Score\_\_c) & Number & Weighted score: Area 35\%, Frontage 25\%, Foot traffic 40\% \\
@@ -166,11 +228,22 @@ Is Alternative Premises, Original Location Profile, Alternative Premises Approve
 
 \subsection*{4.3 Franchise Contract}
 \scriptsize
+
+\vspace{0.8em}
+\captionof{table}{Franchise Contract Data Setup}
+\vspace{0.6em}
+
+\tablefirsthead{\toprule
+\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
+\midrule}
+\tablehead{\toprule
+\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
+\midrule}
+\tabletail{\midrule}
+\tablelasttail{\bottomrule}
 \begin{supertabular}{>{\raggedright\arraybackslash}p{0.28\textwidth}
                   >{\raggedright\arraybackslash}p{0.16\textwidth}
                   >{\raggedright\arraybackslash}p{0.38\textwidth}}
-\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
-\midrule
 Partner Lead, Location Profile & Lookup & Applicant and premises covered by the contract \\
 Contract Status (Contract\_Status\_\_c) & Picklist & Draft / Signed / On Hold / Cancelled / Completed \\
 Signing Date (Signing\_Date\_\_c) & Date & Set when signing is confirmed \\
@@ -188,11 +261,22 @@ Cancellation Reason (Cancellation\_Reason\_\_c) & Long text & Reason recorded on
 
 \subsection*{4.4 Store Onboarding Status}
 \scriptsize
+
+\vspace{0.8em}
+\captionof{table}{Store Onboarding Status Data Setup}
+\vspace{0.6em}
+
+\tablefirsthead{\toprule
+\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
+\midrule}
+\tablehead{\toprule
+\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
+\midrule}
+\tabletail{\midrule}
+\tablelasttail{\bottomrule}
 \begin{supertabular}{>{\raggedright\arraybackslash}p{0.28\textwidth}
                   >{\raggedright\arraybackslash}p{0.16\textwidth}
                   >{\raggedright\arraybackslash}p{0.38\textwidth}}
-\textbf{Field (API name)} & \textbf{Type} & \textbf{Values / purpose} \\
-\midrule
 Franchise Contract, Location Profile & Lookup & Contract and store being onboarded \\
 Onboarding Stage (Onboarding\_Stage\_\_c) & Picklist & Design \& Construction / Material Delivery / Grand Opening (also Not Started, Design, Construction, Completed) \\
 Initial Inspection Date, Reinspection Date & Date & Initial inspection + 2 months; reinspection = initial + 1 month \\
@@ -209,11 +293,22 @@ Scheduled Opening Date, Actual Opening Date & Date & Planned and actual opening 
 Each automated BPMN step is implemented by one of the active flows below. Screen flows are run by a user (Franchise Manager or franchisee); record-triggered flows run when the stated field changes; scheduled flows run daily at 16:00 (UTC+7).
 
 \scriptsize
+
+\vspace{0.8em}
+\captionof{table}{Salesforce Flow Mapping}
+\vspace{0.6em}
+
+\tablefirsthead{\toprule
+\textbf{Salesforce flow} & \textbf{Type / trigger} & \textbf{Automated actions} \\
+\midrule}
+\tablehead{\toprule
+\textbf{Salesforce flow} & \textbf{Type / trigger} & \textbf{Automated actions} \\
+\midrule}
+\tabletail{\midrule}
+\tablelasttail{\bottomrule}
 \begin{supertabular}{>{\raggedright\arraybackslash}p{0.30\textwidth}
                   >{\raggedright\arraybackslash}p{0.21\textwidth}
                   >{\raggedright\arraybackslash}p{0.31\textwidth}}
-\textbf{Salesforce flow} & \textbf{Type / trigger} & \textbf{Automated actions} \\
-\midrule
 S1 - Franchise Partner Application Form & Screen flow on the partner site & Creates Partner Lead and Location Profile, scores the location, sets Evaluating or Rejected, assigns the alternative-premises task. \\
 S1bb - Location\_Score\_LPTab & Before save: Location Profile created & Calculates the location score for profiles entered directly. \\
 Create Location for Qualified Partner & After save: Lead Status = Qualified & Creates the initial Location Profile (Pending Evaluation) when a lead is qualified manually. \\

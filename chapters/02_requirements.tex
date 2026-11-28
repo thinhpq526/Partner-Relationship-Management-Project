@@ -5,7 +5,7 @@
 \label{sec:scope}
 The system covers the franchise application lifecycle, from the initial partner request to the official opening of a new store.
 
-\subsection*{1.1. In scope}
+\subsubsection*{2.1.1. In scope}
 \begin{itemize}
     \item Lead screening and the application form.
     \item Location scoring, on-site evaluation and alternative locations.
@@ -16,20 +16,30 @@ The system covers the franchise application lifecycle, from the initial partner 
     \item Material delivery, grand opening and final payment.
 \end{itemize}
 
-\subsection*{1.2. Out of scope}
+\subsubsection*{2.1.2. Out of scope}
 \begin{itemize}
-    \item Ongoing operation of the store after opening.
+    \item Updating the accounting system when the franchisee makes a payment.
+    \item Updating the inventory system when distribution of materials is completed.
+    \item Ongoing operation of the franchise store after opening.
     \item Royalty calculation and recurring franchise fees.
     \item Marketing, recruitment and training of store staff.
-    \item Real-world activities outside the system, such as the actual site visit, the bank transfer and the application to local authorities. These are recorded in the system only through their results
+    \item Real-world activities outside the system, such as the actual site visit, the bank transfer and the application to local authorities. These are recorded in the system only through their results as evidence of completion.
 \end{itemize}
 
 \section{Actors}
 \label{sec:actors}
+The franchise process at Milano Coffee House involves one external actor, the Franchisee, and three internal actors: the Franchise Manager, the Operations Staff, and the Finance Officer. The Salesforce system acts as an automated actor that calculates scores, updates statuses, assigns tasks, sends notifications, and runs timers. Table~\ref{tab:actors} lists each actor, its type, and its main responsibilities, which are used in the following sections to define process steps, exceptions, and access rules.
+
 \scriptsize
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.15\textwidth}
-                  >{\raggedright\arraybackslash}p{0.09\textwidth}
-                  >{\raggedright\arraybackslash}p{0.58\textwidth}}
+
+\vspace{0.8em}
+\captionof{table}{Actors and Main Responsibilities}\label{tab:actors}
+\vspace{0.6em}
+
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.20\textwidth}
+                  >{\raggedright\arraybackslash}p{0.14\textwidth}
+                  >{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
 \textbf{Actor} & \textbf{Type} & \textbf{Main responsibilities} \\
 \midrule
 Franchisee & External & Sends the request and documents, completes the application form, proposes locations, signs the contract, pays the deposit and final payment, applies for the F\&B license, builds the store, checks delivered materials \\
@@ -43,22 +53,80 @@ System (Salesforce) & & Calculates location scores, updates statuses, assigns ta
 
 \section{Business Rules, Assumptions, Constraints}
 \label{sec:business_rules}
-\subsection*{3.1. Business Rules}
+\subsubsection*{2.3.1. Business Rules}
+Business rules define the conditions, thresholds, and policies that the franchise process must follow at Milano Coffee House. They guide decisions at each stage, such as whether a lead is eligible, whether a location can pass evaluation, and when a deposit is paid or refunded. Table~\ref{tab:business_rules} groups the rules by business requirement and is the basis for the validation rules, flows, and status transitions configured in Salesforce.
+
 \scriptsize
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.25\textwidth}
-                  >{\raggedright\arraybackslash}p{0.57\textwidth}}
+
+\vspace{0.8em}
+\captionof{table}{Business Rules}\label{tab:business_rules}
+\vspace{0.6em}
+
+\tablefirsthead{
+\toprule
 \textbf{Business Requirements} & \textbf{Business Rules} \\
-\midrule
-UC01:Franchise Application \& Initial Screening & \textbf{Lead Eligibility:} BR-UC01-001: Liquid capital $\geq$ 70\% of total initial investment. BR-UC01-002: Debt-to-investment ratio $\leq$ 30\% \textbf{Location Eligibility}: BR-UC01-003: Premises area $\geq$ 50 m$^{2}$. BR-UC01-004: Premises frontage $\geq$ 5 m. BR-UC01-005: Foot traffic $\geq$ 100 people/hour. \textbf{Location Scoring}: BR-UC01-006: Location Score weight - Area (35\%), Frontage (25\%), Foot Traffic (40\%). BR-UC01-007: Location Score $\geq$ 60 for preliminary qualification. \\
-UC02: Franchise Contract Management & \textbf{Contract Creation}: BR-UC02-001: A Draft Contract can only be created after initial location approval. \textbf{Contract Signing}: BR-UC02-002: Contract Status changes to “Signed” only after signing confirmation. \textbf{Contract Rejection}: BR-UC03-003: Declined contract offers must be recorded as “Cancelled”. \\
-UC03: Deposit Payment & \textbf{Payment Deadline}: BR-UC03-001: The deposit must be paid within 7 days after the day contract is signed. \textbf{Payment Verification}: BR-UC03-002: Deposit Status changes to “Paid” only after Finance Staff verifies. \textbf{Overdue Payment}: BR-UC03-003: The contract is cancelled if the deposit is not paid and there is no verification before the deadline. \\
-UC04: F\&B License & BR-UC04-001: If the F\&B license application is rejected, a 30-day window opens for an alternative premise from Milano or the franchisee BR-UC04-002: If no alternative premise is confirmed within 30 days, the contract is Cancelled, the deposit is refunded \\
-UC05: Construction Inspection & BR-UC05-001: The first inspection will be conducted after 2 months starting when Onboarding Status = Design \& Construction BR-UC05-002: The reinspection will be conducted after 1 month from the day of first inspection BR-UC05-003: The contract is terminated with compensation to the franchisor if the reinspection fails \\
-\bottomrule
-\end{tabular}
+\midrule}
+\tablehead{
+\toprule
+\textbf{Business Requirements} & \textbf{Business Rules} \\
+\midrule}
+\tabletail{
+\midrule}
+\tablelasttail{
+\bottomrule}
+\begin{supertabular}{@{}>{\raggedright\arraybackslash}p{0.20\textwidth}
+                  >{\raggedright\arraybackslash}p{0.76\textwidth}@{}}
+Franchise Application \& Initial Screening &
+\textbf{Lead Eligibility:}\par
+Liquid capital $\geq$ 70\% of total initial investment.\par
+Debt-to-investment ratio $\leq$ 30\%\par
+\vspace{0.3em}
+\textbf{Location Eligibility:}\par
+Premises area $\geq$ 50 m$^{2}$.\par
+Premises frontage $\geq$ 5 m.\par
+Foot traffic $\geq$ 100 people/hour.\par
+\vspace{0.3em}
+\textbf{Location Scoring:}\par
+Maximum 3 rejected locations count per Partner Lead. \\
+Franchise Contract Management &
+\textbf{Contract Creation:}\par
+A Draft Contract can only be created after initial location approval.\par
+One Partner Lead has only one corresponding Franchise Contract.\par
+\vspace{0.3em}
+\textbf{Contract Signing:}\par
+2 parties must review and agree on the terms of the contract before confirming the contract signing.\par
+\vspace{0.3em} \\
+Deposit Payment &
+\textbf{Payment Deadline:}\par
+Deposit Due Date = Signing Date + 7 days.\par
+\vspace{0.3em}
+\textbf{Payment Verification:}\par
+Unverified deposit within the deadline → Contract Cancelled.\par
+\vspace{0.3em}\\
+F\&B License &
+\textbf{License Eligibility}\par
+Licensing requires a signed contract and verified deposit.\par
+\textbf{License Rejection:}\par
+Rejected license requires supporting finding alternative premises.\par
+Alternative Deadline = License Rejection Date + 30 days.\par
+\textbf{Replacement Premises:}\par
+Replacement location must link to the same Partner Lead and the original location.\par
+Confirmed amendment updates the existing contract and restarts licensing.\par
+No approved replacement within 30 days → Contract Cancelled \& Refund.\par
+\\
+Construction Inspection &
+\textbf{Inspection:}\par
+Initial Inspection Due Date = Onboarding Start Date + 2 months.\par
+Reinspection Due Date = Initial Inspection Date + 1 month.\par
+Both inspection rounds fail → Contract Cancelled \& Compensation required. \par
+\textbf{Material Delivery:}\par
+Incomplete delivery → supplementary materials delivery required.\par
+\textbf{Final Payment:}\par
+Verified final payment → Contract Status: Completed.\par \\
+\end{supertabular}
 \normalsize
 
-\subsection*{3.2. Assumptions}
+\subsubsection*{2.3.2. Assumptions}
 \begin{itemize}
     \item Franchisees provide accurate and complete information when submitting applications.
     \item Internal departments update their assigned tasks and progress in Salesforce.
@@ -67,7 +135,7 @@ UC05: Construction Inspection & BR-UC05-001: The first inspection will be conduc
     \item Local authorities provide the official decision regarding premises approval.
 \end{itemize}
 
-\subsection*{3.3. Constraints}
+\subsubsection*{2.3.3. Constraints}
 \begin{itemize}
     \item The process depends on the accuracy and completeness of information provided by franchisees.
     \item Delays in external approvals may affect the overall store opening schedule.

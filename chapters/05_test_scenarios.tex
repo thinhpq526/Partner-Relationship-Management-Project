@@ -8,15 +8,27 @@ Timers of 7 and 30 days cannot be waited out during testing. They were simulated
 
 \scriptsize
 \setlength{\tabcolsep}{2pt}
-\begin{supertabular}{>{\raggedright\arraybackslash}p{0.03\textwidth}
-                  >{\raggedright\arraybackslash}p{0.07\textwidth}
-                  >{\raggedright\arraybackslash}p{0.09\textwidth}
-                  >{\raggedright\arraybackslash}p{0.14\textwidth}
-                  >{\raggedright\arraybackslash}p{0.13\textwidth}
-                  >{\raggedright\arraybackslash}p{0.16\textwidth}
-                  >{\raggedright\arraybackslash}p{0.20\textwidth}}
+
+\vspace{0.8em}
+\captionof{table}{Test Scenario Backlog}
+\vspace{0.6em}
+
+\tablefirsthead{
+\toprule
+}
+\tablehead{
+\toprule
 \textbf{index} & \textbf{Scenario ID} & \textbf{Module / Stage} & \textbf{Test Scenario} & \textbf{Pre-conditions} & \textbf{Test steps} & \textbf{Expected result} \\
-\midrule
+\midrule}
+\tabletail{\midrule}
+\tablelasttail{\bottomrule}
+\begin{supertabular}{>{\raggedright\arraybackslash}p{0.04\textwidth}
+                  >{\raggedright\arraybackslash}p{0.08\textwidth}
+                  >{\raggedright\arraybackslash}p{0.11\textwidth}
+                  >{\raggedright\arraybackslash}p{0.15\textwidth}
+                  >{\raggedright\arraybackslash}p{0.18\textwidth}
+                  >{\raggedright\arraybackslash}p{0.18\textwidth}
+                  >{\raggedright\arraybackslash}p{0.20\textwidth}}
 0 & TS-LEAD-01 & Lead Screening & Verify that an eligible franchise lead receives the application form. & Lead has sent a franchise request email and provided related documents for screening & 1. Franchise Manager receives the request email and reviews the lead's documents\par 2. Franchise Manager evaluates the lead as eligible\par 3. Franchise Manager sends the application form to the eligible lead & 1. The lead receives the application form \\
 1 & TS-LEAD-02 & & Verify that an ineligible franchise lead receives a rejection email and the process terminates. & & 1. Franchise Manager receives the request email and reviews the lead's documents\par 2. Franchise Manager evaluates the lead as ineligible\par 3. Franchise Manager sends rejection email to the ineligible lead & 1. The lead receives the rejection email and the process ends \\
 2 & TS-LEAD-03 & Application Form & Verify that submitting a completed application form creates both a Partner Lead record and a Location Profile record with status updated to Negotiating and Evaluating. & Eligible lead has received the application form from the Franchise Manager & 1. Franchisee fills out the application form with required personal and location details.\par 2. Franchisee submits the completed application form. & Partner Lead record (Negotiating) and Location Profile record (Evaluating) have been created. \\
